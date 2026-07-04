@@ -2,8 +2,8 @@ from datetime import datetime, timedelta
 import jwt
 import pytz
 
-from ...utils.general.config import Parametros
-from ...utils.general.logs import HandleLogs
+from ws_academico.src.utils.general.config import Parametros
+from ws_academico.src.utils.general.logs import HandleLogs
 
 class JwtComponent:
     # Metodo para crear o generar un token

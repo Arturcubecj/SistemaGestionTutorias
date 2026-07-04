@@ -1,6 +1,6 @@
-from ...utils.general.logs import HandleLogs
-from ...utils.database.connection_db import DataBaseHandle
-from ...utils.general.response import internal_response
+from ws_academico.src.utils.general.logs import HandleLogs
+from ws_academico.src.utils.database.connection_db import DataBaseHandle
+from ws_academico.src.utils.general.response import internal_response
 from datetime import datetime
 
 class DocenteComponent:

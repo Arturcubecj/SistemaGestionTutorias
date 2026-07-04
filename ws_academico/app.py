@@ -16,12 +16,12 @@ api = Api(app)
 load_routes(api)
 
 #definiciones del swagger
-SWAGGER_URL = '/ws/seguridad/'
+SWAGGER_URL = '/ws/academico/'
 API_URL = '/static/swagger.json'
 
 SWAGGERUI_BLUEPRINT = get_swaggerui_blueprint(SWAGGER_URL, API_URL,
                                               config={
-                                                  'app_name': 'seguridad-ws-restfullapi'
+                                                  'app_name': 'academico-ws-restfullapi'
                                               })
 
 app.register_blueprint(SWAGGERUI_BLUEPRINT, url_prefix=SWAGGER_URL)
@@ -29,7 +29,7 @@ app.register_blueprint(SWAGGERUI_BLUEPRINT, url_prefix=SWAGGER_URL)
 if __name__ == '__main__':
     try:
         HandleLogs.write_log("Servicio Iniciado")
-        port_os = int(os.environ.get('PORT', 1001))
+        port_os = int(os.environ.get('PORT', 1002))
         #Ejecutar el servidor escuchando metodos http
         app.run(debug=True, host='0.0.0.0', port=port_os, threaded=True)
 

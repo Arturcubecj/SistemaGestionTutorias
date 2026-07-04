@@ -1,0 +1,2077 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "description": "Documentación de Servicios Web de WS Académico - Sistema de Gestión de Tutorías Académicas",
+    "version": "1.0.0",
+    "title": "Documentación de WS Académico",
+    "termsOfService": "Leer wwww.ug.edu.com",
+    "contact": {
+      "email": "juan.cedenor@ug.edu.ec"
+    },
+    "license": {
+      "name": "Dawa UG",
+      "url": "none"
+    }
+  },
+  "tags": [
+    {
+      "name": "WS Académico",
+      "description": "WS Académico"
+    }
+  ],
+  "paths": {
+    "/academico/facultad": {
+      "get": {
+        "tags": [
+          "WS Académico"
+        ],
+        "summary": "Listado de Facultad",
+        "description": "Listado de Facultad",
+        "operationId": "FacultadList",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "tokenapp",
+            "description": "Token JWT de autenticación",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "in": "query",
+            "name": "fac_id",
+            "description": "Id de Facultad (opcional)",
+            "required": false,
+            "type": "integer"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operación exitosa",
+            "schema": {
+              "$ref": "#/definitions/Response"
+            }
+          },
+          "500": {
+            "description": "Error",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "400": {
+            "description": "Not Found",
+            "schema": {
+              "$ref": "#/definitions/NotFound"
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "WS Académico"
+        ],
+        "summary": "Registro de Facultad",
+        "description": "Registro de Facultad",
+        "operationId": "FacultadInsert",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "tokenapp",
+            "description": "Token JWT de autenticación",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "in": "body",
+            "name": "body",
+            "description": "",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/facultadInsertDef"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operación exitosa",
+            "schema": {
+              "$ref": "#/definitions/Response"
+            }
+          },
+          "500": {
+            "description": "Error",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "400": {
+            "description": "Not Found",
+            "schema": {
+              "$ref": "#/definitions/NotFound"
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "WS Académico"
+        ],
+        "summary": "Actualización de Facultad",
+        "description": "Actualización de Facultad",
+        "operationId": "FacultadUpdate",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "tokenapp",
+            "description": "Token JWT de autenticación",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "in": "body",
+            "name": "body",
+            "description": "",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/facultadUpdateDef"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operación exitosa",
+            "schema": {
+              "$ref": "#/definitions/Response"
+            }
+          },
+          "500": {
+            "description": "Error",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "400": {
+            "description": "Not Found",
+            "schema": {
+              "$ref": "#/definitions/NotFound"
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "WS Académico"
+        ],
+        "summary": "Eliminación lógica de Facultad",
+        "description": "Eliminación lógica de Facultad",
+        "operationId": "FacultadDelete",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "tokenapp",
+            "description": "Token JWT de autenticación",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "in": "query",
+            "name": "fac_id",
+            "description": "Id de Facultad",
+            "required": true,
+            "type": "integer"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operación exitosa",
+            "schema": {
+              "$ref": "#/definitions/Response"
+            }
+          },
+          "500": {
+            "description": "Error",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "400": {
+            "description": "Not Found",
+            "schema": {
+              "$ref": "#/definitions/NotFound"
+            }
+          }
+        }
+      }
+    },
+    "/academico/carrera": {
+      "get": {
+        "tags": [
+          "WS Académico"
+        ],
+        "summary": "Listado de Carrera",
+        "description": "Listado de Carrera",
+        "operationId": "CarreraList",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "tokenapp",
+            "description": "Token JWT de autenticación",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "in": "query",
+            "name": "car_id",
+            "description": "Id de Carrera (opcional)",
+            "required": false,
+            "type": "integer"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operación exitosa",
+            "schema": {
+              "$ref": "#/definitions/Response"
+            }
+          },
+          "500": {
+            "description": "Error",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "400": {
+            "description": "Not Found",
+            "schema": {
+              "$ref": "#/definitions/NotFound"
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "WS Académico"
+        ],
+        "summary": "Registro de Carrera",
+        "description": "Registro de Carrera",
+        "operationId": "CarreraInsert",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "tokenapp",
+            "description": "Token JWT de autenticación",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "in": "body",
+            "name": "body",
+            "description": "",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/carreraInsertDef"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operación exitosa",
+            "schema": {
+              "$ref": "#/definitions/Response"
+            }
+          },
+          "500": {
+            "description": "Error",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "400": {
+            "description": "Not Found",
+            "schema": {
+              "$ref": "#/definitions/NotFound"
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "WS Académico"
+        ],
+        "summary": "Actualización de Carrera",
+        "description": "Actualización de Carrera",
+        "operationId": "CarreraUpdate",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "tokenapp",
+            "description": "Token JWT de autenticación",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "in": "body",
+            "name": "body",
+            "description": "",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/carreraUpdateDef"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operación exitosa",
+            "schema": {
+              "$ref": "#/definitions/Response"
+            }
+          },
+          "500": {
+            "description": "Error",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "400": {
+            "description": "Not Found",
+            "schema": {
+              "$ref": "#/definitions/NotFound"
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "WS Académico"
+        ],
+        "summary": "Eliminación lógica de Carrera",
+        "description": "Eliminación lógica de Carrera",
+        "operationId": "CarreraDelete",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "tokenapp",
+            "description": "Token JWT de autenticación",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "in": "query",
+            "name": "car_id",
+            "description": "Id de Carrera",
+            "required": true,
+            "type": "integer"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operación exitosa",
+            "schema": {
+              "$ref": "#/definitions/Response"
+            }
+          },
+          "500": {
+            "description": "Error",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "400": {
+            "description": "Not Found",
+            "schema": {
+              "$ref": "#/definitions/NotFound"
+            }
+          }
+        }
+      }
+    },
+    "/academico/asignatura": {
+      "get": {
+        "tags": [
+          "WS Académico"
+        ],
+        "summary": "Listado de Asignatura",
+        "description": "Listado de Asignatura",
+        "operationId": "AsignaturaList",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "tokenapp",
+            "description": "Token JWT de autenticación",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "in": "query",
+            "name": "asi_id",
+            "description": "Id de Asignatura (opcional)",
+            "required": false,
+            "type": "integer"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operación exitosa",
+            "schema": {
+              "$ref": "#/definitions/Response"
+            }
+          },
+          "500": {
+            "description": "Error",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "400": {
+            "description": "Not Found",
+            "schema": {
+              "$ref": "#/definitions/NotFound"
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "WS Académico"
+        ],
+        "summary": "Registro de Asignatura",
+        "description": "Registro de Asignatura",
+        "operationId": "AsignaturaInsert",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "tokenapp",
+            "description": "Token JWT de autenticación",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "in": "body",
+            "name": "body",
+            "description": "",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/asignaturaInsertDef"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operación exitosa",
+            "schema": {
+              "$ref": "#/definitions/Response"
+            }
+          },
+          "500": {
+            "description": "Error",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "400": {
+            "description": "Not Found",
+            "schema": {
+              "$ref": "#/definitions/NotFound"
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "WS Académico"
+        ],
+        "summary": "Actualización de Asignatura",
+        "description": "Actualización de Asignatura",
+        "operationId": "AsignaturaUpdate",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "tokenapp",
+            "description": "Token JWT de autenticación",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "in": "body",
+            "name": "body",
+            "description": "",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/asignaturaUpdateDef"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operación exitosa",
+            "schema": {
+              "$ref": "#/definitions/Response"
+            }
+          },
+          "500": {
+            "description": "Error",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "400": {
+            "description": "Not Found",
+            "schema": {
+              "$ref": "#/definitions/NotFound"
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "WS Académico"
+        ],
+        "summary": "Eliminación lógica de Asignatura",
+        "description": "Eliminación lógica de Asignatura",
+        "operationId": "AsignaturaDelete",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "tokenapp",
+            "description": "Token JWT de autenticación",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "in": "query",
+            "name": "asi_id",
+            "description": "Id de Asignatura",
+            "required": true,
+            "type": "integer"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operación exitosa",
+            "schema": {
+              "$ref": "#/definitions/Response"
+            }
+          },
+          "500": {
+            "description": "Error",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "400": {
+            "description": "Not Found",
+            "schema": {
+              "$ref": "#/definitions/NotFound"
+            }
+          }
+        }
+      }
+    },
+    "/academico/periodo": {
+      "get": {
+        "tags": [
+          "WS Académico"
+        ],
+        "summary": "Listado de Periodo",
+        "description": "Listado de Periodo",
+        "operationId": "PeriodoList",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "tokenapp",
+            "description": "Token JWT de autenticación",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "in": "query",
+            "name": "prd_id",
+            "description": "Id de Periodo (opcional)",
+            "required": false,
+            "type": "integer"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operación exitosa",
+            "schema": {
+              "$ref": "#/definitions/Response"
+            }
+          },
+          "500": {
+            "description": "Error",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "400": {
+            "description": "Not Found",
+            "schema": {
+              "$ref": "#/definitions/NotFound"
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "WS Académico"
+        ],
+        "summary": "Registro de Periodo",
+        "description": "Registro de Periodo",
+        "operationId": "PeriodoInsert",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "tokenapp",
+            "description": "Token JWT de autenticación",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "in": "body",
+            "name": "body",
+            "description": "",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/periodoInsertDef"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operación exitosa",
+            "schema": {
+              "$ref": "#/definitions/Response"
+            }
+          },
+          "500": {
+            "description": "Error",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "400": {
+            "description": "Not Found",
+            "schema": {
+              "$ref": "#/definitions/NotFound"
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "WS Académico"
+        ],
+        "summary": "Actualización de Periodo",
+        "description": "Actualización de Periodo",
+        "operationId": "PeriodoUpdate",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "tokenapp",
+            "description": "Token JWT de autenticación",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "in": "body",
+            "name": "body",
+            "description": "",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/periodoUpdateDef"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operación exitosa",
+            "schema": {
+              "$ref": "#/definitions/Response"
+            }
+          },
+          "500": {
+            "description": "Error",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "400": {
+            "description": "Not Found",
+            "schema": {
+              "$ref": "#/definitions/NotFound"
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "WS Académico"
+        ],
+        "summary": "Eliminación lógica de Periodo",
+        "description": "Eliminación lógica de Periodo",
+        "operationId": "PeriodoDelete",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "tokenapp",
+            "description": "Token JWT de autenticación",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "in": "query",
+            "name": "prd_id",
+            "description": "Id de Periodo",
+            "required": true,
+            "type": "integer"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operación exitosa",
+            "schema": {
+              "$ref": "#/definitions/Response"
+            }
+          },
+          "500": {
+            "description": "Error",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "400": {
+            "description": "Not Found",
+            "schema": {
+              "$ref": "#/definitions/NotFound"
+            }
+          }
+        }
+      }
+    },
+    "/academico/docente": {
+      "get": {
+        "tags": [
+          "WS Académico"
+        ],
+        "summary": "Listado de Docente",
+        "description": "Listado de Docente",
+        "operationId": "DocenteList",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "tokenapp",
+            "description": "Token JWT de autenticación",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "in": "query",
+            "name": "doc_id",
+            "description": "Id de Docente (opcional)",
+            "required": false,
+            "type": "integer"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operación exitosa",
+            "schema": {
+              "$ref": "#/definitions/Response"
+            }
+          },
+          "500": {
+            "description": "Error",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "400": {
+            "description": "Not Found",
+            "schema": {
+              "$ref": "#/definitions/NotFound"
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "WS Académico"
+        ],
+        "summary": "Registro de Docente",
+        "description": "Registro de Docente",
+        "operationId": "DocenteInsert",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "tokenapp",
+            "description": "Token JWT de autenticación",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "in": "body",
+            "name": "body",
+            "description": "",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/docenteInsertDef"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operación exitosa",
+            "schema": {
+              "$ref": "#/definitions/Response"
+            }
+          },
+          "500": {
+            "description": "Error",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "400": {
+            "description": "Not Found",
+            "schema": {
+              "$ref": "#/definitions/NotFound"
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "WS Académico"
+        ],
+        "summary": "Actualización de Docente",
+        "description": "Actualización de Docente",
+        "operationId": "DocenteUpdate",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "tokenapp",
+            "description": "Token JWT de autenticación",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "in": "body",
+            "name": "body",
+            "description": "",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/docenteUpdateDef"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operación exitosa",
+            "schema": {
+              "$ref": "#/definitions/Response"
+            }
+          },
+          "500": {
+            "description": "Error",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "400": {
+            "description": "Not Found",
+            "schema": {
+              "$ref": "#/definitions/NotFound"
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "WS Académico"
+        ],
+        "summary": "Eliminación lógica de Docente",
+        "description": "Eliminación lógica de Docente",
+        "operationId": "DocenteDelete",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "tokenapp",
+            "description": "Token JWT de autenticación",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "in": "query",
+            "name": "doc_id",
+            "description": "Id de Docente",
+            "required": true,
+            "type": "integer"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operación exitosa",
+            "schema": {
+              "$ref": "#/definitions/Response"
+            }
+          },
+          "500": {
+            "description": "Error",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "400": {
+            "description": "Not Found",
+            "schema": {
+              "$ref": "#/definitions/NotFound"
+            }
+          }
+        }
+      }
+    },
+    "/academico/estudiante": {
+      "get": {
+        "tags": [
+          "WS Académico"
+        ],
+        "summary": "Listado de Estudiante",
+        "description": "Listado de Estudiante",
+        "operationId": "EstudianteList",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "tokenapp",
+            "description": "Token JWT de autenticación",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "in": "query",
+            "name": "est_id",
+            "description": "Id de Estudiante (opcional)",
+            "required": false,
+            "type": "integer"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operación exitosa",
+            "schema": {
+              "$ref": "#/definitions/Response"
+            }
+          },
+          "500": {
+            "description": "Error",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "400": {
+            "description": "Not Found",
+            "schema": {
+              "$ref": "#/definitions/NotFound"
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "WS Académico"
+        ],
+        "summary": "Registro de Estudiante",
+        "description": "Registro de Estudiante",
+        "operationId": "EstudianteInsert",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "tokenapp",
+            "description": "Token JWT de autenticación",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "in": "body",
+            "name": "body",
+            "description": "",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/estudianteInsertDef"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operación exitosa",
+            "schema": {
+              "$ref": "#/definitions/Response"
+            }
+          },
+          "500": {
+            "description": "Error",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "400": {
+            "description": "Not Found",
+            "schema": {
+              "$ref": "#/definitions/NotFound"
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "WS Académico"
+        ],
+        "summary": "Actualización de Estudiante",
+        "description": "Actualización de Estudiante",
+        "operationId": "EstudianteUpdate",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "tokenapp",
+            "description": "Token JWT de autenticación",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "in": "body",
+            "name": "body",
+            "description": "",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/estudianteUpdateDef"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operación exitosa",
+            "schema": {
+              "$ref": "#/definitions/Response"
+            }
+          },
+          "500": {
+            "description": "Error",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "400": {
+            "description": "Not Found",
+            "schema": {
+              "$ref": "#/definitions/NotFound"
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "WS Académico"
+        ],
+        "summary": "Eliminación lógica de Estudiante",
+        "description": "Eliminación lógica de Estudiante",
+        "operationId": "EstudianteDelete",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "tokenapp",
+            "description": "Token JWT de autenticación",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "in": "query",
+            "name": "est_id",
+            "description": "Id de Estudiante",
+            "required": true,
+            "type": "integer"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operación exitosa",
+            "schema": {
+              "$ref": "#/definitions/Response"
+            }
+          },
+          "500": {
+            "description": "Error",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "400": {
+            "description": "Not Found",
+            "schema": {
+              "$ref": "#/definitions/NotFound"
+            }
+          }
+        }
+      }
+    },
+    "/academico/paralelo": {
+      "get": {
+        "tags": [
+          "WS Académico"
+        ],
+        "summary": "Listado de Paralelo",
+        "description": "Listado de Paralelo",
+        "operationId": "ParaleloList",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "tokenapp",
+            "description": "Token JWT de autenticación",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "in": "query",
+            "name": "par_id",
+            "description": "Id de Paralelo (opcional)",
+            "required": false,
+            "type": "integer"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operación exitosa",
+            "schema": {
+              "$ref": "#/definitions/Response"
+            }
+          },
+          "500": {
+            "description": "Error",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "400": {
+            "description": "Not Found",
+            "schema": {
+              "$ref": "#/definitions/NotFound"
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "WS Académico"
+        ],
+        "summary": "Registro de Paralelo",
+        "description": "Registro de Paralelo",
+        "operationId": "ParaleloInsert",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "tokenapp",
+            "description": "Token JWT de autenticación",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "in": "body",
+            "name": "body",
+            "description": "",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/paraleloInsertDef"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operación exitosa",
+            "schema": {
+              "$ref": "#/definitions/Response"
+            }
+          },
+          "500": {
+            "description": "Error",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "400": {
+            "description": "Not Found",
+            "schema": {
+              "$ref": "#/definitions/NotFound"
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "WS Académico"
+        ],
+        "summary": "Actualización de Paralelo",
+        "description": "Actualización de Paralelo",
+        "operationId": "ParaleloUpdate",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "tokenapp",
+            "description": "Token JWT de autenticación",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "in": "body",
+            "name": "body",
+            "description": "",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/paraleloUpdateDef"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operación exitosa",
+            "schema": {
+              "$ref": "#/definitions/Response"
+            }
+          },
+          "500": {
+            "description": "Error",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "400": {
+            "description": "Not Found",
+            "schema": {
+              "$ref": "#/definitions/NotFound"
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "WS Académico"
+        ],
+        "summary": "Eliminación lógica de Paralelo",
+        "description": "Eliminación lógica de Paralelo",
+        "operationId": "ParaleloDelete",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "tokenapp",
+            "description": "Token JWT de autenticación",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "in": "query",
+            "name": "par_id",
+            "description": "Id de Paralelo",
+            "required": true,
+            "type": "integer"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operación exitosa",
+            "schema": {
+              "$ref": "#/definitions/Response"
+            }
+          },
+          "500": {
+            "description": "Error",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "400": {
+            "description": "Not Found",
+            "schema": {
+              "$ref": "#/definitions/NotFound"
+            }
+          }
+        }
+      }
+    },
+    "/academico/horario": {
+      "get": {
+        "tags": [
+          "WS Académico"
+        ],
+        "summary": "Listado de Horario",
+        "description": "Listado de Horario",
+        "operationId": "HorarioList",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "tokenapp",
+            "description": "Token JWT de autenticación",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "in": "query",
+            "name": "hor_id",
+            "description": "Id de Horario (opcional)",
+            "required": false,
+            "type": "integer"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operación exitosa",
+            "schema": {
+              "$ref": "#/definitions/Response"
+            }
+          },
+          "500": {
+            "description": "Error",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "400": {
+            "description": "Not Found",
+            "schema": {
+              "$ref": "#/definitions/NotFound"
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "WS Académico"
+        ],
+        "summary": "Registro de Horario",
+        "description": "Registro de Horario",
+        "operationId": "HorarioInsert",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "tokenapp",
+            "description": "Token JWT de autenticación",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "in": "body",
+            "name": "body",
+            "description": "",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/horarioInsertDef"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operación exitosa",
+            "schema": {
+              "$ref": "#/definitions/Response"
+            }
+          },
+          "500": {
+            "description": "Error",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "400": {
+            "description": "Not Found",
+            "schema": {
+              "$ref": "#/definitions/NotFound"
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "WS Académico"
+        ],
+        "summary": "Actualización de Horario",
+        "description": "Actualización de Horario",
+        "operationId": "HorarioUpdate",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "tokenapp",
+            "description": "Token JWT de autenticación",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "in": "body",
+            "name": "body",
+            "description": "",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/horarioUpdateDef"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operación exitosa",
+            "schema": {
+              "$ref": "#/definitions/Response"
+            }
+          },
+          "500": {
+            "description": "Error",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "400": {
+            "description": "Not Found",
+            "schema": {
+              "$ref": "#/definitions/NotFound"
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "WS Académico"
+        ],
+        "summary": "Eliminación lógica de Horario",
+        "description": "Eliminación lógica de Horario",
+        "operationId": "HorarioDelete",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "tokenapp",
+            "description": "Token JWT de autenticación",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "in": "query",
+            "name": "hor_id",
+            "description": "Id de Horario",
+            "required": true,
+            "type": "integer"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operación exitosa",
+            "schema": {
+              "$ref": "#/definitions/Response"
+            }
+          },
+          "500": {
+            "description": "Error",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "400": {
+            "description": "Not Found",
+            "schema": {
+              "$ref": "#/definitions/NotFound"
+            }
+          }
+        }
+      }
+    },
+    "/academico/dashboard": {
+      "get": {
+        "tags": [
+          "WS Académico"
+        ],
+        "summary": "Dashboard administrativo (ADM-R09)",
+        "description": "Dashboard administrativo (ADM-R09)",
+        "operationId": "dashboardGet",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "tokenapp",
+            "description": "Token JWT de autenticación",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "in": "query",
+            "name": "tipo",
+            "description": "resumen | estados",
+            "required": false,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operación exitosa",
+            "schema": {
+              "$ref": "#/definitions/Response"
+            }
+          },
+          "500": {
+            "description": "Error",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "400": {
+            "description": "Not Found",
+            "schema": {
+              "$ref": "#/definitions/NotFound"
+            }
+          }
+        }
+      }
+    },
+    "/academico/reporte": {
+      "get": {
+        "tags": [
+          "WS Académico"
+        ],
+        "summary": "Reportes académicos (ADM-R10)",
+        "description": "Reportes académicos (ADM-R10)",
+        "operationId": "reporteGet",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "tokenapp",
+            "description": "Token JWT de autenticación",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "in": "query",
+            "name": "tipo",
+            "description": "docentes | estudiantes | tutorias",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operación exitosa",
+            "schema": {
+              "$ref": "#/definitions/Response"
+            }
+          },
+          "500": {
+            "description": "Error",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "400": {
+            "description": "Not Found",
+            "schema": {
+              "$ref": "#/definitions/NotFound"
+            }
+          }
+        }
+      }
+    }
+  },
+  "definitions": {
+    "facultadInsertDef": {
+      "type": "object",
+      "properties": {
+        "fac_name": {
+          "type": "string"
+        },
+        "fac_description": {
+          "type": "string"
+        },
+        "usuario": {
+          "type": "string"
+        }
+      }
+    },
+    "facultadUpdateDef": {
+      "type": "object",
+      "properties": {
+        "fac_id": {
+          "type": "integer"
+        },
+        "fac_name": {
+          "type": "string"
+        },
+        "fac_description": {
+          "type": "string"
+        },
+        "usuario": {
+          "type": "string"
+        }
+      }
+    },
+    "carreraInsertDef": {
+      "type": "object",
+      "properties": {
+        "car_name": {
+          "type": "string"
+        },
+        "car_description": {
+          "type": "string"
+        },
+        "car_facultad_id": {
+          "type": "integer"
+        },
+        "usuario": {
+          "type": "string"
+        }
+      }
+    },
+    "carreraUpdateDef": {
+      "type": "object",
+      "properties": {
+        "car_id": {
+          "type": "integer"
+        },
+        "car_name": {
+          "type": "string"
+        },
+        "car_description": {
+          "type": "string"
+        },
+        "car_facultad_id": {
+          "type": "integer"
+        },
+        "usuario": {
+          "type": "string"
+        }
+      }
+    },
+    "asignaturaInsertDef": {
+      "type": "object",
+      "properties": {
+        "asi_codigo": {
+          "type": "string"
+        },
+        "asi_name": {
+          "type": "string"
+        },
+        "asi_nivel": {
+          "type": "integer"
+        },
+        "asi_carrera_id": {
+          "type": "integer"
+        },
+        "usuario": {
+          "type": "string"
+        }
+      }
+    },
+    "asignaturaUpdateDef": {
+      "type": "object",
+      "properties": {
+        "asi_id": {
+          "type": "integer"
+        },
+        "asi_codigo": {
+          "type": "string"
+        },
+        "asi_name": {
+          "type": "string"
+        },
+        "asi_nivel": {
+          "type": "integer"
+        },
+        "asi_carrera_id": {
+          "type": "integer"
+        },
+        "usuario": {
+          "type": "string"
+        }
+      }
+    },
+    "periodoInsertDef": {
+      "type": "object",
+      "properties": {
+        "prd_name": {
+          "type": "string"
+        },
+        "prd_fecha_inicio": {
+          "type": "string"
+        },
+        "prd_fecha_fin": {
+          "type": "string"
+        },
+        "prd_activo": {
+          "type": "boolean"
+        },
+        "usuario": {
+          "type": "string"
+        }
+      }
+    },
+    "periodoUpdateDef": {
+      "type": "object",
+      "properties": {
+        "prd_id": {
+          "type": "integer"
+        },
+        "prd_name": {
+          "type": "string"
+        },
+        "prd_fecha_inicio": {
+          "type": "string"
+        },
+        "prd_fecha_fin": {
+          "type": "string"
+        },
+        "prd_activo": {
+          "type": "boolean"
+        },
+        "usuario": {
+          "type": "string"
+        }
+      }
+    },
+    "docenteInsertDef": {
+      "type": "object",
+      "properties": {
+        "doc_cedula": {
+          "type": "string"
+        },
+        "doc_nombres": {
+          "type": "string"
+        },
+        "doc_apellidos": {
+          "type": "string"
+        },
+        "doc_correo": {
+          "type": "string"
+        },
+        "doc_telefono": {
+          "type": "string"
+        },
+        "doc_user_id": {
+          "type": "integer"
+        },
+        "usuario": {
+          "type": "string"
+        }
+      }
+    },
+    "docenteUpdateDef": {
+      "type": "object",
+      "properties": {
+        "doc_id": {
+          "type": "integer"
+        },
+        "doc_cedula": {
+          "type": "string"
+        },
+        "doc_nombres": {
+          "type": "string"
+        },
+        "doc_apellidos": {
+          "type": "string"
+        },
+        "doc_correo": {
+          "type": "string"
+        },
+        "doc_telefono": {
+          "type": "string"
+        },
+        "usuario": {
+          "type": "string"
+        }
+      }
+    },
+    "estudianteInsertDef": {
+      "type": "object",
+      "properties": {
+        "est_cedula": {
+          "type": "string"
+        },
+        "est_nombres": {
+          "type": "string"
+        },
+        "est_apellidos": {
+          "type": "string"
+        },
+        "est_correo": {
+          "type": "string"
+        },
+        "est_telefono": {
+          "type": "string"
+        },
+        "est_nivel": {
+          "type": "integer"
+        },
+        "est_carrera_id": {
+          "type": "integer"
+        },
+        "est_user_id": {
+          "type": "integer"
+        },
+        "usuario": {
+          "type": "string"
+        }
+      }
+    },
+    "estudianteUpdateDef": {
+      "type": "object",
+      "properties": {
+        "est_id": {
+          "type": "integer"
+        },
+        "est_cedula": {
+          "type": "string"
+        },
+        "est_nombres": {
+          "type": "string"
+        },
+        "est_apellidos": {
+          "type": "string"
+        },
+        "est_correo": {
+          "type": "string"
+        },
+        "est_telefono": {
+          "type": "string"
+        },
+        "est_nivel": {
+          "type": "integer"
+        },
+        "est_carrera_id": {
+          "type": "integer"
+        },
+        "usuario": {
+          "type": "string"
+        }
+      }
+    },
+    "paraleloInsertDef": {
+      "type": "object",
+      "properties": {
+        "par_name": {
+          "type": "string"
+        },
+        "par_asignatura_id": {
+          "type": "integer"
+        },
+        "par_periodo_id": {
+          "type": "integer"
+        },
+        "par_docente_id": {
+          "type": "integer"
+        },
+        "usuario": {
+          "type": "string"
+        }
+      }
+    },
+    "paraleloUpdateDef": {
+      "type": "object",
+      "properties": {
+        "par_id": {
+          "type": "integer"
+        },
+        "par_name": {
+          "type": "string"
+        },
+        "par_asignatura_id": {
+          "type": "integer"
+        },
+        "par_periodo_id": {
+          "type": "integer"
+        },
+        "par_docente_id": {
+          "type": "integer"
+        },
+        "usuario": {
+          "type": "string"
+        }
+      }
+    },
+    "horarioInsertDef": {
+      "type": "object",
+      "properties": {
+        "hor_docente_id": {
+          "type": "integer"
+        },
+        "hor_periodo_id": {
+          "type": "integer"
+        },
+        "hor_dia_semana": {
+          "type": "integer"
+        },
+        "hor_hora_inicio": {
+          "type": "string"
+        },
+        "hor_hora_fin": {
+          "type": "string"
+        },
+        "hor_modalidad": {
+          "type": "string"
+        },
+        "usuario": {
+          "type": "string"
+        }
+      }
+    },
+    "horarioUpdateDef": {
+      "type": "object",
+      "properties": {
+        "hor_id": {
+          "type": "integer"
+        },
+        "hor_dia_semana": {
+          "type": "integer"
+        },
+        "hor_hora_inicio": {
+          "type": "string"
+        },
+        "hor_hora_fin": {
+          "type": "string"
+        },
+        "hor_modalidad": {
+          "type": "string"
+        },
+        "usuario": {
+          "type": "string"
+        }
+      }
+    },
+    "Response": {
+      "type": "object",
+      "properties": {
+        "result": {
+          "type": "boolean"
+        },
+        "message": {
+          "type": "string"
+        },
+        "data": {
+          "type": "object"
+        }
+      }
+    },
+    "ErrorResponse": {
+      "type": "object",
+      "properties": {
+        "result": {
+          "type": "boolean"
+        },
+        "message": {
+          "type": "string"
+        },
+        "error": {
+          "type": "string"
+        }
+      }
+    },
+    "NotFound": {
+      "type": "object",
+      "properties": {
+        "result": {
+          "type": "boolean"
+        },
+        "message": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}
