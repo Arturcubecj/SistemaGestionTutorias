@@ -1,60 +1,19 @@
-import React, { useState, useEffect } from 'react';
+import React from 'react';
 import { Tutoria } from '../../pages/dashboards/estudiante';
 
-interface CalendarioDocenteProps {
+interface Props {
   solicitudes?: Tutoria[];
-  nombreDocente?: string;
 }
 
-export default function CalendarioDocente({ 
-  solicitudes = [], 
-  nombreDocente = "Ing. Juan Pérez" 
-}: CalendarioDocenteProps) {
-
-  const [datosTutorias, setDatosTutorias] = useState<Tutoria[]>(solicitudes);
-
-  useEffect(() => {
-    if (!solicitudes || solicitudes.length === 0) {
-      const stored = localStorage.getItem('tutorias_locales');
-      if (stored) {
-        try {
-          setDatosTutorias(JSON.parse(stored));
-        } catch (e) {
-          console.error("Error al parsear tutorias del localStorage", e);
-        }
-      }
-    } else {
-      setDatosTutorias(solicitudes);
-    }
-  }, [solicitudes]);
-
-  const normalizar = (texto: string) => {
-    return texto
-      .trim()
-      .normalize("NFD")
-      .replace(/[\u0300-\u036f]/g, "")
-      .toLowerCase();
-  };
-  const nombreBuscado = normalizar(nombreDocente);
-  
-  const misTutorias = datosTutorias.filter(sol => {
-    const estadoOk = sol.estado === 'Confirmada';
-    const nombreEnData = sol.docente ? normalizar(sol.docente) : "";    
-    return estadoOk && (nombreEnData === nombreBuscado);
-  });
-
-  const iniciarReunion = (tutoria: Tutoria): void => {
-    alert(`Iniciando sesión virtual de ${tutoria.asignatura}...`);
-  };
+export default function CalendarioDocente({ solicitudes = [] }: Props) {
+  const confirmadas = solicitudes.filter((t) => t.tut_estado === 'CONFIRMADA');
 
   return (
     <div className="calendario-wrapper">
       <div className="calendario-header-bar">
         <div>
-          <h2>Calendario de Tutorías</h2>
-          <p className="calendario-subtitle">
-            Sesiones confirmadas para: <strong>{nombreDocente}</strong>
-          </p>
+          <h2>Mi Calendario de Tutorías</h2>
+          <p className="calendario-subtitle">Tutorías confirmadas que debes atender.</p>
         </div>
       </div>
 
@@ -62,39 +21,28 @@ export default function CalendarioDocente({
         <table className="tabla-ug">
           <thead>
             <tr>
-              <th>MATERIA</th>
-              <th>ESTADO</th>
+              <th>ASIGNATURA</th>
+              <th>ESTUDIANTE</th>
+              <th>TEMA</th>
               <th>FECHA</th>
-              <th>HORA</th>
-              <th>ACCIONES</th>
+              <th>HORARIO</th>
+              <th>MODALIDAD</th>
             </tr>
           </thead>
           <tbody>
-            {misTutorias.length > 0 ? (
-              misTutorias.map((tutoria) => (
-                <tr key={tutoria.id}>
-                  <td><strong>{tutoria.asignatura}</strong></td>
-                  <td>
-                    <span className="badge-estado-texto">
-                      {tutoria.estado.toUpperCase()}
-                    </span>
-                  </td>
-                  <td>{tutoria.fecha}</td>
-                  <td>{tutoria.hora}</td>
-                  <td>
-                    <button 
-                      className="btn-clase-virtual-top" onClick={() => iniciarReunion(tutoria)}>
-                      <i className="bi bi-camera-video-fill"></i> Iniciar Reunión
-                    </button>
-                  </td>
+            {confirmadas.length > 0 ? (
+              confirmadas.map((t) => (
+                <tr key={t.tut_id}>
+                  <td>{t.asignatura}</td>
+                  <td>{t.estudiante}</td>
+                  <td>{t.tut_tema}</td>
+                  <td>{t.tut_fecha}</td>
+                  <td>{t.tut_hora_inicio} - {t.tut_hora_fin}</td>
+                  <td>{t.tut_modalidad}</td>
                 </tr>
               ))
             ) : (
-              <tr>
-                <td colSpan={5} className="tabla-vaciva">
-                  No hay tutorías confirmadas para {nombreDocente}.
-                </td>
-              </tr>
+              <tr><td colSpan={6} style={{ textAlign: 'center', padding: 20 }}>No tienes tutorías confirmadas.</td></tr>
             )}
           </tbody>
         </table>

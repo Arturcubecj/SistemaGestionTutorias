@@ -1,68 +1,78 @@
-import { useState } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import Modal from '../Modal';
 import DetalleTutoriaCoord from './supervisar/DetalleTutoriaCoord';
 import CambiarEstado from './supervisar/CambiarEstado';
 import SeguimientoCaso from './supervisar/SeguimientoCaso';
 import SolicitudesEscaladas from './supervisar/SolicitudesEscaladas';
- 
-const tutoriasIniciales = [
-  { id: 1, estudiante: 'Ana Torres',   docente: 'Ing. Carlos Martínez', asignatura: 'Desarrollo de Aplicaciones Web', fecha: '2026-06-20', hora: '09:00', tipo: 'Individual', estado: 'Atendida',    observaciones: 'El estudiante comprendió los conceptos de React hooks.' },
-  { id: 2, estudiante: 'Luis Pérez',   docente: 'Dra. Laura Cedeño',    asignatura: 'Bases de Datos Relacionales',    fecha: '2026-06-21', hora: '10:30', tipo: 'Individual', estado: 'Confirmada',  observaciones: '' },
-  { id: 3, estudiante: 'María Gómez',  docente: 'Ing. Carlos Martínez', asignatura: 'Calidad de Software',            fecha: '2026-06-22', hora: '14:00', tipo: 'Grupal',     estado: 'Pendiente',   observaciones: '' },
-  { id: 4, estudiante: 'Jorge Lema',   docente: 'Dra. Laura Cedeño',    asignatura: 'Bases de Datos Relacionales',    fecha: '2026-06-23', hora: '11:00', tipo: 'Individual', estado: 'Cancelada',   observaciones: 'El estudiante canceló con menos de 24 horas de anticipación.' },
-  { id: 5, estudiante: 'Carla Ríos',   docente: 'Mg. Juan Mora',        asignatura: 'Desarrollo de Aplicaciones Web', fecha: '2026-06-25', hora: '08:00', tipo: 'Individual', estado: 'Solicitada',  observaciones: '' },
-  { id: 6, estudiante: 'Pedro Suárez', docente: 'Ing. Carlos Martínez', asignatura: 'Calidad de Software',            fecha: '2026-06-18', hora: '15:00', tipo: 'Grupal',     estado: 'No asistida', observaciones: 'El estudiante no se presentó a la tutoría confirmada.' },
+import { obtenerTutorias, cambiarEstadoTutoria, estadoBonito } from '../../lib/api';
+
+// Estados tal como los maneja el backend (MAYUSCULAS) con su etiqueta visible.
+const ESTADOS = [
+  { valor: 'Todos', texto: 'Todos' },
+  { valor: 'SOLICITADA', texto: 'Solicitada' },
+  { valor: 'PENDIENTE', texto: 'Pendiente' },
+  { valor: 'CONFIRMADA', texto: 'Confirmada' },
+  { valor: 'ATENDIDA', texto: 'Atendida' },
+  { valor: 'CANCELADA', texto: 'Cancelada' },
+  { valor: 'NO_ASISTIDA', texto: 'No asistida' },
 ];
- 
-const todosEstados = ['Todos', 'Solicitada', 'Pendiente', 'Confirmada', 'Atendida', 'Cancelada', 'No asistida'];
- 
-const estadoBadgeClass = {
-  'Solicitada':   'badge-estado--solicitada',
-  'Pendiente':    'badge-estado--pendiente',
-  'Confirmada':   'badge-estado--confirmada',
-  'Atendida':     'badge-estado--atendida',
-  'Cancelada':    'badge-estado--cancelada',
-  'No asistida':  'badge-estado--no-asistida',
+
+const estadoBadgeClass: Record<string, string> = {
+  SOLICITADA: 'badge-estado--solicitada',
+  PENDIENTE: 'badge-estado--pendiente',
+  CONFIRMADA: 'badge-estado--confirmada',
+  ATENDIDA: 'badge-estado--atendida',
+  CANCELADA: 'badge-estado--cancelada',
+  NO_ASISTIDA: 'badge-estado--no-asistida',
 };
- 
-const estadoFiltroClass = {
-  'Todos':        'active--todos',
-  'Solicitada':   'active--solicitada',
-  'Pendiente':    'active--pendiente',
-  'Confirmada':   'active--confirmada',
-  'Atendida':     'active--atendida',
-  'Cancelada':    'active--cancelada',
-  'No asistida':  'active--no-asistida',
+
+const estadoFiltroClass: Record<string, string> = {
+  Todos: 'active--todos',
+  SOLICITADA: 'active--solicitada',
+  PENDIENTE: 'active--pendiente',
+  CONFIRMADA: 'active--confirmada',
+  ATENDIDA: 'active--atendida',
+  CANCELADA: 'active--cancelada',
+  NO_ASISTIDA: 'active--no-asistida',
 };
- 
-export default function SupervisarTutoriasCoordinador({ onVolver }) {
-  const [tutorias, setTutorias] = useState(tutoriasIniciales);
+
+export default function SupervisarTutoriasCoordinador({ onVolver }: { onVolver: () => void }) {
+  const [tutorias, setTutorias] = useState<any[]>([]);
   const [busqueda, setBusqueda] = useState('');
   const [filtroEstado, setFiltroEstado] = useState('Todos');
-  const [modalAbierto, setModalAbierto] = useState(null);
-  const [seleccionado, setSeleccionado] = useState(null);
- 
-  const tutoriasFiltradas = tutorias.filter(t => {
+  const [modalAbierto, setModalAbierto] = useState<string | null>(null);
+  const [seleccionado, setSeleccionado] = useState<any>(null);
+  const [cargando, setCargando] = useState(true);
+
+  const cargar = useCallback(async () => {
+    setCargando(true);
+    setTutorias(await obtenerTutorias());
+    setCargando(false);
+  }, []);
+
+  useEffect(() => { cargar(); }, [cargar]);
+
+  const tutoriasFiltradas = tutorias.filter((t) => {
     const coincideBusqueda =
-      t.estudiante.toLowerCase().includes(busqueda.toLowerCase()) ||
-      t.docente.toLowerCase().includes(busqueda.toLowerCase()) ||
-      t.asignatura.toLowerCase().includes(busqueda.toLowerCase());
-    const coincideEstado = filtroEstado === 'Todos' || t.estado === filtroEstado;
+      (t.estudiante || '').toLowerCase().includes(busqueda.toLowerCase()) ||
+      (t.docente || '').toLowerCase().includes(busqueda.toLowerCase()) ||
+      (t.asignatura || '').toLowerCase().includes(busqueda.toLowerCase());
+    const coincideEstado = filtroEstado === 'Todos' || t.tut_estado === filtroEstado;
     return coincideBusqueda && coincideEstado;
   });
- 
+
   const cerrarModal = () => { setModalAbierto(null); setSeleccionado(null); };
-  const abrirDetalle = (t) => { setSeleccionado(t); setModalAbierto('detalle'); };
-  const abrirCambiarEstado = (t) => { setSeleccionado(t); setModalAbierto('cambiarEstado'); };
- 
-  const manejarCambioEstado = (nuevoEstado) => {
-    setTutorias(prev => prev.map(t => t.id === seleccionado.id ? { ...t, estado: nuevoEstado } : t));
-    cerrarModal();
+  const abrirDetalle = (t: any) => { setSeleccionado(t); setModalAbierto("detalle"); };
+  const abrirCambiarEstado = (t: any) => { setSeleccionado(t); setModalAbierto('cambiarEstado'); };
+
+  const manejarCambioEstado = async (nuevoEstado: string) => {
+    const res = await cambiarEstadoTutoria(seleccionado.tut_id, nuevoEstado);
+    if (res.result) { cerrarModal(); cargar(); }
+    else alert(res.message || 'No se pudo cambiar el estado.');
   };
- 
+
   return (
     <div>
-      {/* Encabezado */}
       <div className="superv-header">
         <div>
           <h2 className="superv-title">Supervisar Tutorías</h2>
@@ -80,94 +90,79 @@ export default function SupervisarTutoriasCoordinador({ onVolver }) {
           </button>
         </div>
       </div>
- 
-      {/* Toolbar */}
+
       <div className="superv-toolbar">
         <div className="filtros-estado">
-          {todosEstados.map(estado => (
+          {ESTADOS.map((e) => (
             <button
-              key={estado}
-              onClick={() => setFiltroEstado(estado)}
-              className={`filtro-estado-btn ${filtroEstado === estado ? estadoFiltroClass[estado] : ''}`}
+              key={e.valor}
+              onClick={() => setFiltroEstado(e.valor)}
+              className={`filtro-estado-btn ${filtroEstado === e.valor ? estadoFiltroClass[e.valor] : ''}`}
             >
-              {estado}
+              {e.texto}
             </button>
           ))}
         </div>
         <div className="search-box">
           <i className="bi bi-search"></i>
-          <input
-            type="text"
-            placeholder="Buscar tutoría..."
-            value={busqueda}
-            onChange={e => setBusqueda(e.target.value)}
-            className="search-input"
-          />
+          <input type="text" placeholder="Buscar tutoría..." value={busqueda} onChange={(e) => setBusqueda(e.target.value)} className="search-input" />
         </div>
       </div>
- 
-      {/* Tabla */}
+
       <div className="table-wrapper">
         <table className="report-table">
           <thead>
             <tr>
-              {['#', 'Estudiante', 'Docente', 'Asignatura', 'Fecha', 'Hora', 'Tipo', 'Estado', 'Acciones'].map(h => (
+              {['#', 'Estudiante', 'Docente', 'Asignatura', 'Fecha', 'Hora', 'Modalidad', 'Estado', 'Acciones'].map((h) => (
                 <th key={h}>{h}</th>
               ))}
             </tr>
           </thead>
           <tbody>
-            {tutoriasFiltradas.length > 0 ? tutoriasFiltradas.map((t, i) => (
-              <tr key={t.id}>
-                <td>{i + 1}</td>
-                <td className="td-bold">{t.estudiante}</td>
-                <td>{t.docente}</td>
-                <td>{t.asignatura}</td>
-                <td>{t.fecha}</td>
-                <td>{t.hora}</td>
-                <td>
-                  <span className={`badge ${t.tipo === 'Individual' ? 'badge-tipo--individual' : 'badge-tipo--grupal'}`}>
-                    {t.tipo}
-                  </span>
-                </td>
-                <td>
-                  <span className={`badge ${estadoBadgeClass[t.estado]}`}>
-                    {t.estado}
-                  </span>
-                </td>
-                <td>
-                  <div className="acciones-cell">
-                    <button className="btn-accion btn-accion--ver" title="Ver detalle" onClick={() => abrirDetalle(t)}>
-                      <i className="bi bi-eye"></i>
-                    </button>
-                    <button className="btn-accion btn-accion--estado" title="Cambiar estado" onClick={() => abrirCambiarEstado(t)}>
-                      <i className="bi bi-arrow-left-right"></i>
-                    </button>
-                  </div>
-                </td>
-              </tr>
-            )) : (
-              <tr className="empty-row">
-                <td colSpan={9}>No se encontraron tutorías.</td>
-              </tr>
+            {cargando ? (
+              <tr className="empty-row"><td colSpan={9}>Cargando...</td></tr>
+            ) : tutoriasFiltradas.length > 0 ? (
+              tutoriasFiltradas.map((t, i) => (
+                <tr key={t.tut_id}>
+                  <td>{i + 1}</td>
+                  <td className="td-bold">{t.estudiante}</td>
+                  <td>{t.docente || 'No asignado'}</td>
+                  <td>{t.asignatura}</td>
+                  <td>{t.tut_fecha}</td>
+                  <td>{t.tut_hora_inicio}</td>
+                  <td><span className="badge badge-tipo--individual">{t.tut_modalidad}</span></td>
+                  <td><span className={`badge ${estadoBadgeClass[t.tut_estado] || ''}`}>{estadoBonito(t.tut_estado)}</span></td>
+                  <td>
+                    <div className="acciones-cell">
+                      <button className="btn-accion btn-accion--ver" title="Ver detalle" onClick={() => abrirDetalle(t)}>
+                        <i className="bi bi-eye"></i>
+                      </button>
+                      <button className="btn-accion btn-accion--estado" title="Cambiar estado" onClick={() => abrirCambiarEstado(t)}>
+                        <i className="bi bi-arrow-left-right"></i>
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              ))
+            ) : (
+              <tr className="empty-row"><td colSpan={9}>No se encontraron tutorías.</td></tr>
             )}
           </tbody>
         </table>
       </div>
- 
-      {/* Modales */}
+
       <Modal isOpen={modalAbierto === 'detalle'} onClose={cerrarModal} titulo="Detalle de Tutoría">
         <DetalleTutoriaCoord tutoria={seleccionado} onCerrar={cerrarModal} />
       </Modal>
- 
+
       <Modal isOpen={modalAbierto === 'cambiarEstado'} onClose={cerrarModal} titulo="Cambiar Estado">
         <CambiarEstado tutoria={seleccionado} onConfirmar={manejarCambioEstado} onCancelar={cerrarModal} />
       </Modal>
- 
+
       <Modal isOpen={modalAbierto === 'seguimiento'} onClose={cerrarModal} titulo="Seguimiento de Casos">
         <SeguimientoCaso onCerrar={cerrarModal} />
       </Modal>
- 
+
       <Modal isOpen={modalAbierto === 'escaladas'} onClose={cerrarModal} titulo="Solicitudes Escaladas por IA">
         <SolicitudesEscaladas onCerrar={cerrarModal} />
       </Modal>

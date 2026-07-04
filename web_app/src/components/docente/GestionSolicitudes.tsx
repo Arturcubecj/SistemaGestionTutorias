@@ -1,55 +1,60 @@
-import { useState, useEffect } from 'react';
-import { Tutoria } from '../../pages/dashboards/estudiante'; 
+import { useState, useEffect, useCallback } from 'react';
+import { Tutoria } from '../../pages/dashboards/estudiante';
+import {
+  obtenerTutorias, cambiarEstadoTutoria, asignarDocente,
+  registrarAsistencia, estadoBonito,
+} from '../../lib/api';
 
-export default function GestionSolicitudes() {
+interface Props {
+  docenteId: number | null;
+  onCambio?: () => void;
+}
+
+export default function GestionSolicitudes({ docenteId, onCambio }: Props) {
   const [solicitudes, setSolicitudes] = useState<Tutoria[]>([]);
+  const [cargando, setCargando] = useState(true);
 
-  useEffect(() => {
-    const datos = localStorage.getItem('tutorias_locales');
-    if (datos) {
-      setSolicitudes(JSON.parse(datos));
-    } else {
-      const datosPrueba: Tutoria[] = [
-        { 
-          id: 1, 
-          asignatura: 'Cálculo II', 
-          fecha: '2023-11-20', 
-          hora: '12:00', 
-          motivo: 'Duda sobre derivadas', 
-          docente: 'No asignado', 
-          estado: 'Solicitada' 
-        },
-        { 
-          id: 2, 
-          asignatura: 'Física I', 
-          fecha: '2023-11-20', 
-          hora: '10:00', 
-          motivo: 'Duda sobre mecánica', 
-          docente: 'No asignado', 
-          estado: 'Pendiente' 
-        }
-      ];
-      setSolicitudes(datosPrueba);
-      localStorage.setItem('tutorias_locales', JSON.stringify(datosPrueba));
+  const cargar = useCallback(async () => {
+    setCargando(true);
+    // El docente ve las asignadas a él, y también las que aún no tienen docente (para tomarlas)
+    const [mias, sinAsignar] = await Promise.all([
+      docenteId ? obtenerTutorias({ docenteId }) : Promise.resolve([]),
+      obtenerTutorias({ estado: 'SOLICITADA' }),
+    ]);
+    // Unir sin duplicar por tut_id
+    const mapa = new Map<number, Tutoria>();
+    [...mias, ...sinAsignar].forEach((t) => mapa.set(t.tut_id, t));
+    setSolicitudes(Array.from(mapa.values()));
+    setCargando(false);
+  }, [docenteId]);
+
+  useEffect(() => { cargar(); }, [cargar]);
+
+  const refrescar = async () => { await cargar(); if (onCambio) onCambio(); };
+
+  const aceptar = async (t: Tutoria) => {
+    // Si no tiene docente asignado, primero se asigna este docente
+    if (!t.tut_docente_id && docenteId) {
+      const asign = await asignarDocente(t.tut_id, docenteId);
+      if (!asign.result) { alert(asign.message || 'No se pudo asignar.'); return; }
     }
-  }, []);
+    const res = await cambiarEstadoTutoria(t.tut_id, 'CONFIRMADA');
+    if (res.result) refrescar(); else alert(res.message || 'No se pudo confirmar.');
+  };
 
-  const cambiarEstado = (id: number, nuevoEstado: string) => {
-    const nombreDocente = "Ing. Juan Pérez"; 
-    
-    const listaActualizada = solicitudes.map(sol => 
-      sol.id === id 
-        ? { 
-            ...sol, 
-            estado: nuevoEstado,
-            // Asignamos docente solo si se confirma
-            docente: nuevoEstado === 'Confirmada' ? nombreDocente : sol.docente 
-          } 
-        : sol
-    );
+  const rechazar = async (t: Tutoria) => {
+    const res = await cambiarEstadoTutoria(t.tut_id, 'CANCELADA');
+    if (res.result) refrescar(); else alert(res.message || 'No se pudo cancelar.');
+  };
 
-    setSolicitudes(listaActualizada);
-    localStorage.setItem('tutorias_locales', JSON.stringify(listaActualizada));
+  const finalizar = async (t: Tutoria) => {
+    const res = await cambiarEstadoTutoria(t.tut_id, 'ATENDIDA');
+    if (res.result) refrescar(); else alert(res.message || 'No se pudo finalizar.');
+  };
+
+  const marcarAsistencia = async (t: Tutoria, asistio: boolean) => {
+    const res = await registrarAsistencia(t.tut_id, asistio);
+    if (res.result) refrescar(); else alert(res.message || 'No se pudo registrar asistencia.');
   };
 
   return (
@@ -59,50 +64,47 @@ export default function GestionSolicitudes() {
         <thead>
           <tr>
             <th>Asignatura</th>
-            <th>Docente</th>
+            <th>Estudiante</th>
+            <th>Tema</th>
             <th>Fecha</th>
             <th>Hora</th>
-            <th>Motivo</th>
             <th>Estado</th>
             <th>Acciones</th>
           </tr>
         </thead>
         <tbody>
-          {solicitudes.length > 0 ? (
-            solicitudes.map(sol => (
-              <tr key={sol.id}>
+          {cargando ? (
+            <tr><td colSpan={7} className="empty-state">Cargando...</td></tr>
+          ) : solicitudes.length > 0 ? (
+            solicitudes.map((sol) => (
+              <tr key={sol.tut_id}>
                 <td>{sol.asignatura}</td>
-                <td>{sol.docente}</td>
-                <td>{sol.fecha}</td>
-                <td>{sol.hora}</td>
-                <td>{sol.motivo}</td>
-                <td>
-                  <span className={`badge badge-${sol.estado.toLowerCase()}`}>
-                    {sol.estado}
-                  </span>
-                </td>
+                <td>{sol.estudiante}</td>
+                <td>{sol.tut_tema}</td>
+                <td>{sol.tut_fecha}</td>
+                <td>{sol.tut_hora_inicio} - {sol.tut_hora_fin}</td>
+                <td><span className={`badge badge-${sol.tut_estado.toLowerCase()}`}>{estadoBonito(sol.tut_estado)}</span></td>
                 <td>
                   <div className="acciones-container">
-                    {/* Botones de gestión */}
-                    {(sol.estado === 'Solicitada' || sol.estado === 'Pendiente') && (
+                    {(sol.tut_estado === 'SOLICITADA' || sol.tut_estado === 'PENDIENTE') && (
                       <>
-                        <button className="btn-aceptar" onClick={() => cambiarEstado(sol.id, 'Confirmada')}>Aceptar</button>
-                        <button className="btn-rechazar" onClick={() => cambiarEstado(sol.id, 'Cancelada')}>Rechazar</button>
+                        <button className="btn-aceptar" onClick={() => aceptar(sol)}>Aceptar</button>
+                        <button className="btn-rechazar" onClick={() => rechazar(sol)}>Rechazar</button>
                       </>
                     )}
-                    
-                    {/* Botón para Finalizar*/}
-                    {sol.estado === 'Confirmada' && (
-                      <button className="btn-finalizar" onClick={() => cambiarEstado(sol.id, 'Finalizada')}>Finalizar</button>
+                    {sol.tut_estado === 'CONFIRMADA' && (
+                      <>
+                        <button className="btn-finalizar" onClick={() => finalizar(sol)}>Finalizar</button>
+                        <button className="btn-aceptar" onClick={() => marcarAsistencia(sol, true)}>Asistió</button>
+                        <button className="btn-rechazar" onClick={() => marcarAsistencia(sol, false)}>No asistió</button>
+                      </>
                     )}
                   </div>
                 </td>
               </tr>
             ))
           ) : (
-            <tr>
-              <td colSpan={7} className="empty-state">No hay solicitudes pendientes.</td>
-            </tr>
+            <tr><td colSpan={7} className="empty-state">No hay solicitudes pendientes.</td></tr>
           )}
         </tbody>
       </table>

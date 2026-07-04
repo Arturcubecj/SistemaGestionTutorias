@@ -1,159 +1,107 @@
 import { useState, useEffect, ChangeEvent, FormEvent } from 'react';
-
-interface FormData {
-  asignatura: string;
-  fecha: string;
-  hora: string;
-  motivo: string;
-}
+import { obtenerAsignaturas } from '../../lib/api';
 
 interface FormProps {
   onCancelar: () => void;
-  onExito: (datos: FormData) => void;
+  onExito: (bodyBackend: any) => void;
+  estudianteId: number | null;
 }
 
-
-interface HorarioDocente {
-  materia: string;
-  fecha: string;
-  inicio: string;
-  fin: string;
-}
-
-export default function FormularioSolicitud({ onCancelar, onExito }: FormProps) {
-  const [formData, setFormData] = useState<FormData>({
-    asignatura: '',
-    fecha: '',
-    hora: '',
-    motivo: ''
+export default function FormularioSolicitud({ onCancelar, onExito, estudianteId }: FormProps) {
+  const [asignaturas, setAsignaturas] = useState<any[]>([]);
+  const [form, setForm] = useState({
+    tut_asignatura_id: '',
+    tut_tema: '',
+    tut_descripcion: '',
+    tut_fecha: '',
+    tut_hora_inicio: '',
+    tut_hora_fin: '',
+    tut_modalidad: 'PRESENCIAL',
   });
-
-  // Estado para almacenar los objetos completos del docente
-  const [horariosDisponibles, setHorariosDisponibles] = useState<HorarioDocente[]>([]);
-  const [horarioSeleccionado, setHorarioSeleccionado] = useState<string>('');
+  const [error, setError] = useState('');
 
   useEffect(() => {
-    // Leemos los horarios del docente
-    const horariosGuardados = localStorage.getItem('horarios_docente');
-    if (horariosGuardados) {
+    (async () => {
       try {
-        setHorariosDisponibles(JSON.parse(horariosGuardados));
-      } catch (e) {
-        console.error("Error leyendo horarios del docente", e);
+        setAsignaturas(await obtenerAsignaturas());
+      } catch {
+        setError('No se pudieron cargar las asignaturas.');
       }
-    }
+    })();
   }, []);
-
-  // 1. Obtenemos las materias del docente
-  const materiasUnicas = Array.from(new Set(horariosDisponibles.map(h => h.materia)));
-
-  // Filtramos los horarios disponibles según la materia que eligió el estudiante
-  const horariosFiltrados = horariosDisponibles.filter(h => h.materia === formData.asignatura);
 
   const manejarCambio = (e: ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target;
-    
-    if (name === 'asignatura') {
-      setFormData(prev => ({ 
-        ...prev, 
-        asignatura: value, 
-        fecha: '', 
-        hora: '' 
-      }));
-      setHorarioSeleccionado('');
-    } 
-    else if (name === 'horarioSeleccionado') {
-      setHorarioSeleccionado(value);
-    
-      if (value) {
-        const [fechaSeleccionada, horaInicioSeleccionada] = value.split('|');
-        setFormData(prev => ({
-          ...prev,
-          fecha: fechaSeleccionada,
-          hora: horaInicioSeleccionada
-        }));
-      } else {
-        setFormData(prev => ({ ...prev, fecha: '', hora: '' }));
-      }
-    } 
-    else {
-      setFormData((prev) => ({ ...prev, [name]: value }));
-    }
+    setForm((prev) => ({ ...prev, [name]: value }));
   };
 
-  const manejarEnvio = (e: FormEvent) => {
+  const manejarSubmit = (e: FormEvent) => {
     e.preventDefault();
-    if (!formData.fecha || !formData.hora) {
-      alert("Por favor, selecciona una franja horaria disponible.");
+    setError('');
+    if (!estudianteId) {
+      setError('No se encontró tu perfil de estudiante. Vuelve a iniciar sesión.');
       return;
     }
-    
-    if (onExito) {
-      onExito(formData);
-    }
+    // Arma el body EXACTO que espera el backend (SolicitudTutoriaRequest)
+    const body = {
+      tut_estudiante_id: estudianteId,
+      tut_asignatura_id: Number(form.tut_asignatura_id),
+      tut_tema: form.tut_tema,
+      tut_descripcion: form.tut_descripcion || null,
+      tut_fecha: form.tut_fecha,
+      tut_hora_inicio: form.tut_hora_inicio,
+      tut_hora_fin: form.tut_hora_fin,
+      tut_modalidad: form.tut_modalidad,
+    };
+    onExito(body);
   };
 
   return (
-    <form className="form-tutoria" onSubmit={manejarEnvio}>
-      
+    <form onSubmit={manejarSubmit} className="formulario-tutoria">
+      {error && <div className="form-error" style={{ color: '#dc2626', marginBottom: 10 }}>{error}</div>}
+
       <div className="form-group">
-        <label htmlFor="asignatura">Asignatura</label>
-        <select 
-          id="asignatura" 
-          name="asignatura" 
-          className="form-control" 
-          value={formData.asignatura} 
-          onChange={manejarCambio} 
-          required
-        >
-          <option value="">Selecciona la Materia</option>
-          {materiasUnicas.length > 0 ? (
-            materiasUnicas.map((materia, index) => (
-              <option key={index} value={materia}>{materia}</option>
-            ))
-          ) : (
-            <option disabled>No hay materias con horarios disponibles</option>
-          )}
+        <label>Asignatura</label>
+        <select name="tut_asignatura_id" className="form-control" value={form.tut_asignatura_id} onChange={manejarCambio} required>
+          <option value="">Selecciona una asignatura</option>
+          {asignaturas.map((a) => (
+            <option key={a.asi_id} value={a.asi_id}>{a.asi_codigo} - {a.asi_name}</option>
+          ))}
         </select>
       </div>
 
       <div className="form-group">
-        <label htmlFor="horarioSeleccionado">Horarios Disponibles</label>
-        <select 
-          id="horarioSeleccionado" 
-          name="horarioSeleccionado" 
-          className="form-control"
-          value={horarioSeleccionado}
-          onChange={manejarCambio}
-          required
-          disabled={!formData.asignatura} 
-        >
-          <option value="">Selecciona un horario disponible</option>
-          {horariosFiltrados.length > 0 ? (
-            horariosFiltrados.map((h, index) => (
-              <option key={index} value={`${h.fecha}|${h.inicio}`}>
-                {h.fecha} (De {h.inicio} a {h.fin})
-              </option>
-            ))
-          ) : (
-            <option disabled>
-              {formData.asignatura ? "No hay franjas para esta materia" : "Primero selecciona una materia"}
-            </option>
-          )}
-        </select>
+        <label>Tema</label>
+        <input name="tut_tema" className="form-control" placeholder="Ej. Dudas sobre derivadas" value={form.tut_tema} onChange={manejarCambio} required />
       </div>
 
       <div className="form-group">
-        <label htmlFor="motivo">Motivo o Duda Académica</label>
-        <textarea 
-          id="motivo" 
-          name="motivo" 
-          className="form-control"
-          placeholder="Describe brevemente el tema que deseas revisar"
-          value={formData.motivo}
-          onChange={manejarCambio}
-          required
-        />
+        <label>Descripción (opcional)</label>
+        <textarea name="tut_descripcion" className="form-control" rows={2} placeholder="Detalla tu consulta" value={form.tut_descripcion} onChange={manejarCambio} />
+      </div>
+
+      <div className="form-group">
+        <label>Fecha</label>
+        <input name="tut_fecha" type="date" className="form-control" value={form.tut_fecha} onChange={manejarCambio} required />
+      </div>
+
+      <div className="form-row" style={{ display: 'flex', gap: 12 }}>
+        <div className="form-group" style={{ flex: 1 }}>
+          <label>Hora inicio</label>
+          <input name="tut_hora_inicio" type="time" className="form-control" value={form.tut_hora_inicio} onChange={manejarCambio} required />
+        </div>
+        <div className="form-group" style={{ flex: 1 }}>
+          <label>Hora fin</label>
+          <input name="tut_hora_fin" type="time" className="form-control" value={form.tut_hora_fin} onChange={manejarCambio} required />
+        </div>
+      </div>
+
+      <div className="form-group">
+        <label>Modalidad</label>
+        <select name="tut_modalidad" className="form-control" value={form.tut_modalidad} onChange={manejarCambio}>
+          <option value="PRESENCIAL">Presencial</option>
+          <option value="VIRTUAL">Virtual</option>
+        </select>
       </div>
 
       <div className="form-actions">

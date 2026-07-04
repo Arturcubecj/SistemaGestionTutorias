@@ -21,7 +21,7 @@ class DisponibilidadComponent:
                 FROM dawa.tb_horario
                 WHERE hor_docente_id = %s
                 AND hor_state = true
-                AND hor_dia_semana = TRIM(TO_CHAR(TO_DATE(%s,'YYYY-MM-DD'), 'TMDay'))
+                AND hor_dia_semana = EXTRACT(ISODOW FROM TO_DATE(%s,'YYYY-MM-DD'))
                 AND hor_hora_inicio <= %s::time
                 AND hor_hora_fin >= %s::time;
             """

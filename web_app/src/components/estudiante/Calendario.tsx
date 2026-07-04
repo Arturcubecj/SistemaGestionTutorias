@@ -6,26 +6,15 @@ interface CalendarioProps {
 }
 
 export default function CalendarioTutorias({ solicitudes = [] }: CalendarioProps) {
-  const tutoriasConfirmadas: Tutoria[] = solicitudes.filter(sol => sol.estado === 'Confirmada');
-
-  const abrirClaseVirtual = (): void => {
-    alert('ZOOM UWU');
-  };
+  const confirmadas = solicitudes.filter((s) => s.tut_estado === 'CONFIRMADA');
 
   return (
     <div className="calendario-wrapper">
-      
       <div className="calendario-header-bar">
         <div>
           <h2>Mi Calendario Académico</h2>
-          <p className="calendario-subtitle">
-            Tutorías confirmadas para este periodo.
-          </p>
+          <p className="calendario-subtitle">Tutorías confirmadas para este periodo.</p>
         </div>
-        
-        <button className="btn-clase-virtual-top" onClick={abrirClaseVirtual}>
-          <i className="bi bi-camera-video-fill"></i> Entrar a Clase Virtual
-        </button>
       </div>
 
       <div className="tabla-ug-container">
@@ -33,38 +22,31 @@ export default function CalendarioTutorias({ solicitudes = [] }: CalendarioProps
           <thead>
             <tr>
               <th>MATERIA</th>
+              <th>TEMA</th>
+              <th>FECHA</th>
+              <th>HORARIO</th>
               <th>DOCENTE</th>
-              <th>ESTADO</th>
-              <th>FECHA PROGRAMADA</th>
-              <th>HORA</th>
+              <th>MODALIDAD</th>
             </tr>
           </thead>
           <tbody>
-            {tutoriasConfirmadas.length > 0 ? (
-              tutoriasConfirmadas.map((tutoria, index) => (
-                <tr key={tutoria.id || index}>
-                  <td><strong>{tutoria.asignatura}</strong></td>
-                  <td>{tutoria.docente}</td>
-                  <td>
-                    <span className="badge-estado-texto">
-                      {tutoria.estado.toUpperCase()}
-                    </span>
-                  </td>
-                  <td>{tutoria.fecha}</td>
-                  <td>{tutoria.hora}</td>
+            {confirmadas.length > 0 ? (
+              confirmadas.map((t) => (
+                <tr key={t.tut_id}>
+                  <td>{t.asignatura}</td>
+                  <td>{t.tut_tema}</td>
+                  <td>{t.tut_fecha}</td>
+                  <td>{t.tut_hora_inicio} - {t.tut_hora_fin}</td>
+                  <td>{t.docente || 'No asignado'}</td>
+                  <td>{t.tut_modalidad}</td>
                 </tr>
               ))
             ) : (
-              <tr>
-                <td colSpan={5} className="tabla-vaciva">
-                  No tienes tutorías confirmadas en tu calendario por el momento.
-                </td>
-              </tr>
+              <tr><td colSpan={6} style={{ textAlign: 'center', padding: 20 }}>No tienes tutorías confirmadas.</td></tr>
             )}
           </tbody>
         </table>
       </div>
-
     </div>
   );
 }

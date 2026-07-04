@@ -142,6 +142,14 @@ export async function login(
     );
     const rolFront = rolesBackend.map((r) => ROL_MAP[r]).find(Boolean);
 
+    // Resolver el perfil académico (est_id / doc_id) para estudiantes y docentes.
+    // No bloquea el login si falla (ej. un admin no tiene perfil académico).
+    try {
+      await cargarPerfilAcademico();
+    } catch {
+      /* el usuario puede no tener perfil académico (admin, coordinador) */
+    }
+
     if (rolFront) {
       return { result: true, rol: rolFront };
     }
@@ -229,6 +237,38 @@ function usuarioActual(): string {
   return (u && (u.usr_login || u.usr_name)) || 'web';
 }
 
+// Resuelve el perfil académico (est_id / doc_id) del usuario logueado a partir
+// de su usr_id, cruzando contra la lista de estudiantes/docentes del académico.
+// Se cachea en localStorage para no repetir la consulta en cada pantalla.
+export function getPerfil(): any | null {
+  if (typeof window === 'undefined') return null;
+  try {
+    return JSON.parse(localStorage.getItem('perfil_academico') || 'null');
+  } catch {
+    return null;
+  }
+}
+
+export async function cargarPerfilAcademico(): Promise<any | null> {
+  const user = getUser();
+  if (!user?.usr_id) return null;
+
+  // Import diferido para evitar dependencia circular con las funciones de académico
+  const [estudiantes, docentes] = await Promise.all([
+    crudObtener('estudiante').catch(() => []),
+    crudObtener('docente').catch(() => []),
+  ]);
+
+  const est = estudiantes.find((e: any) => e.est_user_id === user.usr_id);
+  const doc = docentes.find((d: any) => d.doc_user_id === user.usr_id);
+
+  const perfil = { ...(est || {}), ...(doc || {}) };
+  if (typeof window !== 'undefined') {
+    localStorage.setItem('perfil_academico', JSON.stringify(perfil));
+  }
+  return perfil;
+}
+
 // Devuelve el arreglo de datos, o [] si algo falla (para usar directo en el useState).
 function listaData(res: ApiResponse): any[] {
   return res.result && Array.isArray(res.data) ? res.data : [];
@@ -302,3 +342,148 @@ export const obtenerParalelos = () => crudObtener('paralelo');
 export const crearParalelo = (d: any) => crudCrear('paralelo', 'par', d);
 export const actualizarParalelo = (d: any) => crudActualizar('paralelo', 'par', d);
 export const eliminarParalelo = (id: number) => crudEliminar('paralelo', 'par', id);
+
+// ============================================================================
+// ws_tutorias (puerto 1003) - Solicitudes, estados, bitácora, seguimiento
+// ============================================================================
+
+const WS_TUTORIAS =
+  process.env.NEXT_PUBLIC_WS_TUTORIAS || 'http://localhost:1003';
+
+// Cliente HTTP genérico hacia ws_tutorias, con el token en el header tokenapp.
+export async function apiTutorias(
+  path: string,
+  options: { method?: string; body?: any } = {}
+): Promise<ApiResponse> {
+  const { method = 'GET', body } = options;
+
+  const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+  const token = getToken();
+  if (token) headers['tokenapp'] = token;
+
+  let res: Response;
+  try {
+    res = await fetch(`${WS_TUTORIAS}${path}`, {
+      method,
+      headers,
+      body: body ? JSON.stringify(body) : undefined,
+    });
+  } catch {
+    return {
+      result: false,
+      message:
+        'No se pudo conectar con el servicio de tutorías. Verifica que ws_tutorias esté en ejecución (puerto 1003).',
+      data: null,
+      status_code: 0,
+    };
+  }
+
+  let json: ApiResponse;
+  try {
+    json = await res.json();
+  } catch {
+    json = { result: false, message: `Respuesta inválida del servidor (${res.status})`, data: null, status_code: res.status };
+  }
+
+  if (res.status === 401 && typeof window !== 'undefined') {
+    limpiarSesion();
+    window.location.href = '/login?expirado=1';
+  }
+
+  return json;
+}
+
+// El backend maneja estados en MAYUSCULAS; el frontend los muestra capitalizados.
+export const ESTADOS_BACKEND = {
+  SOLICITADA: 'Solicitada',
+  PENDIENTE: 'Pendiente',
+  CONFIRMADA: 'Confirmada',
+  ATENDIDA: 'Atendida',
+  CANCELADA: 'Cancelada',
+  NO_ASISTIDA: 'No asistida',
+} as const;
+
+export function estadoBonito(estadoBackend: string): string {
+  return (ESTADOS_BACKEND as any)[estadoBackend] || estadoBackend;
+}
+
+// ---------- Solicitudes de tutoría (TUT-R01) ----------
+// Filtros opcionales: por estudiante, por docente, o por estado.
+export async function obtenerTutorias(filtros: { estudianteId?: number; docenteId?: number; estado?: string } = {}): Promise<any[]> {
+  const qs = new URLSearchParams();
+  if (filtros.estudianteId) qs.append('tut_estudiante_id', String(filtros.estudianteId));
+  if (filtros.docenteId) qs.append('tut_docente_id', String(filtros.docenteId));
+  if (filtros.estado) qs.append('tut_estado', filtros.estado);
+  const s = qs.toString();
+  return listaData(await apiTutorias(`/tutoria/solicitud${s ? '?' + s : ''}`));
+}
+
+export async function crearSolicitudTutoria(datos: any): Promise<ApiResponse> {
+  return apiTutorias('/tutoria/solicitud', {
+    method: 'POST',
+    body: { ...datos, tut_created_by: usuarioActual() },
+  });
+}
+
+// ---------- Disponibilidad docente (TUT-R02) ----------
+export async function consultarDisponibilidad(docenteId: number, fecha: string): Promise<any[]> {
+  return listaData(await apiTutorias(`/tutoria/disponibilidad?docente_id=${docenteId}&fecha=${fecha}`));
+}
+
+// ---------- Asignación de docente (TUT-R03) ----------
+export async function asignarDocente(tutId: number, docenteId: number): Promise<ApiResponse> {
+  return apiTutorias('/tutoria/asignar', {
+    method: 'POST',
+    body: { tut_id: tutId, tut_docente_id: docenteId, tut_modified_by: usuarioActual() },
+  });
+}
+
+// ---------- Cambio de estado (TUT-R04 / R07) ----------
+export async function cambiarEstadoTutoria(tutId: number, nuevoEstado: string): Promise<ApiResponse> {
+  return apiTutorias('/tutoria/estado', {
+    method: 'PUT',
+    body: { tut_id: tutId, tut_estado: nuevoEstado, tut_modified_by: usuarioActual() },
+  });
+}
+
+// ---------- Registro de asistencia (TUT-R05) ----------
+export async function registrarAsistencia(tutId: number, asistio: boolean): Promise<ApiResponse> {
+  return apiTutorias('/tutoria/asistencia', {
+    method: 'PUT',
+    body: { tut_id: tutId, tut_asistencia: asistio, tut_modified_by: usuarioActual() },
+  });
+}
+
+// ---------- Bitácora de atención (TUT-R06) ----------
+export async function obtenerBitacoras(): Promise<any[]> {
+  return listaData(await apiTutorias('/tutoria/bitacora'));
+}
+
+export async function crearBitacora(datos: any): Promise<ApiResponse> {
+  return apiTutorias('/tutoria/bitacora', {
+    method: 'POST',
+    body: { ...datos, bit_created_by: usuarioActual() },
+  });
+}
+
+// ---------- Seguimiento de casos (TUT-R08) ----------
+export async function obtenerSeguimientos(): Promise<any[]> {
+  return listaData(await apiTutorias('/tutoria/seguimiento'));
+}
+
+export async function crearSeguimiento(datos: any): Promise<ApiResponse> {
+  return apiTutorias('/tutoria/seguimiento', {
+    method: 'POST',
+    body: { ...datos, seg_created_by: usuarioActual() },
+  });
+}
+
+// ---------- Reportes de tutorías (TUT-R09 / R10 / R11) ----------
+export async function reporteTutorias(tipo: string): Promise<any[]> {
+  return listaData(await apiTutorias(`/tutoria/reporte?tipo=${tipo}`));
+}
+
+// ---------- Notificaciones internas (TUT-R12) ----------
+export async function obtenerNotificaciones(): Promise<any[]> {
+  return listaData(await apiTutorias('/tutoria/notificacion'));
+}

@@ -7,9 +7,9 @@ interface ReportesProps {
 
 export default function Reportes({ solicitudes = [] }: ReportesProps) {
   const totales: number = solicitudes.length;
-  const aceptadas: number = solicitudes.filter(s => s.estado === 'Aceptada').length;
-  const pendientes: number = solicitudes.filter(s => s.estado === 'Pendiente').length;
-  const rechazadas: number = solicitudes.filter(s => s.estado === 'Rechazada').length;
+  const aceptadas: number = solicitudes.filter(s => s.tut_estado === 'CONFIRMADA').length;
+  const pendientes: number = solicitudes.filter(s => s.tut_estado === 'PENDIENTE').length;
+  const rechazadas: number = solicitudes.filter(s => (s.tut_estado === 'CANCELADA' || s.tut_estado === 'NO_ASISTIDA')).length;
 
   const horasEstimadas: number = aceptadas * 2; 
 

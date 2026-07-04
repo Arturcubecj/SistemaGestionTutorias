@@ -1,82 +1,109 @@
-import { useState, useEffect } from 'react'; 
+import { useState, useEffect, useCallback } from 'react';
 import Sidebar from '../../components/Sidebar';
-import Header from '../../components/Header'; 
+import Header from '../../components/Header';
 import Modal from '../../components/Modal';
-import FormularioSolicitud from '../../components/estudiante/FormularioTutoria'; 
-import Historial from '../../components/estudiante/Historial'; 
-import Reportes from '../../components/estudiante/Reportes'; 
+import FormularioSolicitud from '../../components/estudiante/FormularioTutoria';
+import Historial from '../../components/estudiante/Historial';
+import Reportes from '../../components/estudiante/Reportes';
 import Calendario from '../../components/estudiante/Calendario';
+import {
+  obtenerTutorias, crearSolicitudTutoria, cambiarEstadoTutoria,
+  getPerfil, estadoBonito,
+} from '../../lib/api';
 
+// La tutoría tal como la devuelve el backend (con nombres ya resueltos por los JOIN).
 export interface Tutoria {
-  id: number;
+  tut_id: number;
+  tut_estudiante_id: number;
+  estudiante: string;
+  tut_docente_id: number | null;
+  docente: string | null;
+  tut_asignatura_id: number;
   asignatura: string;
-  fecha: string;
-  hora: string;
-  motivo: string;
-  docente: string;
-  estado: string;
+  tut_tema: string;
+  tut_descripcion: string;
+  tut_fecha: string;
+  tut_hora_inicio: string;
+  tut_hora_fin: string;
+  tut_modalidad: string;
+  tut_estado: string;
+  tut_asistencia: boolean | null;
 }
 
 export default function EstudianteDashboard() {
   const [rol, setRol] = useState<string>('');
-  const [isModalOpen, setIsModalOpen] = useState<boolean>(false); 
-  const [vistaActual, setVistaActual] = useState<string>('inicio'); 
+  const [isModalOpen, setIsModalOpen] = useState<boolean>(false);
+  const [vistaActual, setVistaActual] = useState<string>('inicio');
   const [listaSolicitudes, setListaSolicitudes] = useState<Tutoria[]>([]);
+  const [cargando, setCargando] = useState<boolean>(true);
+  const [error, setError] = useState<string>('');
+
+  const perfil = typeof window !== 'undefined' ? getPerfil() : null;
+  const estudianteId = perfil?.est_id || null;
+
+  const cargarTutorias = useCallback(async () => {
+    setCargando(true);
+    setError('');
+    try {
+      const datos = estudianteId
+        ? await obtenerTutorias({ estudianteId })
+        : await obtenerTutorias();
+      setListaSolicitudes(datos);
+    } catch {
+      setError('No se pudieron cargar tus tutorías.');
+    } finally {
+      setCargando(false);
+    }
+  }, [estudianteId]);
+
+  useEffect(() => {
+    const savedRole = localStorage.getItem('role');
+    if (savedRole) setRol(savedRole);
+    cargarTutorias();
+  }, [cargarTutorias]);
 
   const menuEstudianteEstructurado = [
     {
       categoria: 'GENERAL',
       items: [
         { nombre: 'Inicio', ruta: '#', icono: 'bi-house-door', accion: () => setVistaActual('inicio') },
-        { nombre: 'Asistente IA', ruta: '/dashboards/estudiante/ia', icono: 'bi-cpu' }
-      ]
+        { nombre: 'Asistente IA', ruta: '/dashboards/estudiante/ia', icono: 'bi-cpu' },
+      ],
     },
     {
       categoria: 'TUTORÍAS',
       items: [
         { nombre: 'Nueva Solicitud', ruta: '#', icono: 'bi-plus-circle', accion: () => setIsModalOpen(true) },
-        { nombre: 'Calendario', ruta: '#', icono: 'bi-calendar-event', accion: () => setVistaActual('calendario')},
+        { nombre: 'Calendario', ruta: '#', icono: 'bi-calendar-event', accion: () => setVistaActual('calendario') },
         { nombre: 'Historial', ruta: '#', icono: 'bi-clock-history', accion: () => setVistaActual('historial') },
-        { nombre: 'Mis Reportes', ruta: '#', icono: 'bi-file-earmark-bar-graph', accion: () => setVistaActual('reportes') }
-      ]
-    }
+        { nombre: 'Mis Reportes', ruta: '#', icono: 'bi-file-earmark-bar-graph', accion: () => setVistaActual('reportes') },
+      ],
+    },
   ];
 
-  useEffect(() => {
-    const savedRole = localStorage.getItem('role');
-    if (savedRole) setRol(savedRole);
-
-    const guardadas = localStorage.getItem('tutorias_locales');
-    if (guardadas) {
-      setListaSolicitudes(JSON.parse(guardadas));
+  // Recibe el body ya armado por el formulario (con ids reales) y lo envía al backend.
+  const manejarExitoSolicitud = async (bodyBackend: any) => {
+    const res = await crearSolicitudTutoria(bodyBackend);
+    if (res.result) {
+      setIsModalOpen(false);
+      await cargarTutorias();
+      alert('¡Solicitud enviada con éxito! Revisa la pestaña Historial.');
+    } else {
+      alert(res.message || 'No se pudo enviar la solicitud.');
     }
-  }, []);
-
-  const manejarExitoSolicitud = (datosFormulario: any) => {
-    const nuevaTutoria: Tutoria = {
-      id: Date.now(),
-      asignatura: datosFormulario?.asignatura || 'Materia Seleccionada',
-      fecha: datosFormulario?.fecha || 'Sin fecha',
-      hora: datosFormulario?.hora || 'Sin hora',       
-      motivo: datosFormulario?.motivo || 'Sin motivo especificado', 
-      docente: 'No asignado',
-      estado: 'Pendiente'
-    };
-
-    const nuevaLista = [nuevaTutoria, ...listaSolicitudes];
-    setListaSolicitudes(nuevaLista);
-    localStorage.setItem('tutorias_locales', JSON.stringify(nuevaLista));
-
-    setIsModalOpen(false);
-    alert("¡Solicitud enviada con éxito! Revisa la pestaña Historial.");
   };
 
-  const cancelarSolicitud = (idTutoria: number) => {
-    const nuevaLista = listaSolicitudes.filter(solicitud => solicitud.id !== idTutoria);
-    setListaSolicitudes(nuevaLista);
-    localStorage.setItem('tutorias_locales', JSON.stringify(nuevaLista));
-    alert("La solicitud ha sido cancelada.");
+  const cancelarSolicitud = async (idTutoria: number) => {
+    const res = await cambiarEstadoTutoria(idTutoria, 'CANCELADA');
+    if (res.result) {
+      await cargarTutorias();
+      alert('La solicitud ha sido cancelada.');
+    } else {
+      alert(res.message || 'No se pudo cancelar la solicitud.');
+    }
   };
+
+  const programadas = listaSolicitudes.filter((t) => t.tut_estado === 'CONFIRMADA');
 
   return (
     <div className="dashboard-layout">
@@ -85,34 +112,30 @@ export default function EstudianteDashboard() {
       <div className="dashboard-viewport">
         <Header />
         <main className="main-content-body">
-          
           {vistaActual === 'inicio' && (
             <>
-              <h2>Hola, bienvenido {rol}</h2> 
+              <h2>Hola, bienvenido {rol}</h2>
               <p className="dashboard-subtitle">Panel de control para la gestión de tus tutorías académicas.</p>
               <div className="dashboard-grid">
-                
                 <section className="dashboard-card-panel">
                   <h3>Mis tutorías Programadas</h3>
-
-                  {listaSolicitudes.filter(t => t.estado === 'Confirmada' || t.estado === 'Programada').length === 0 ? (
+                  {cargando ? (
+                    <div className="empty-state">Cargando...</div>
+                  ) : programadas.length === 0 ? (
                     <div className="empty-state">No tienes tutorías programadas para esta semana.</div>
                   ) : (
                     <div className="lista-tutorias-programadas">
-                      {listaSolicitudes
-                        .filter(t => t.estado === 'Confirmada' || t.estado === 'Programada')
-                        .map((tutoria) => (
-                        <div key={tutoria.id} className="tutoria-item">
+                      {programadas.map((tutoria) => (
+                        <div key={tutoria.tut_id} className="tutoria-item">
                           <strong>{tutoria.asignatura}</strong>
                           <p className="tutoria-info">
-                            <i className="bi bi-calendar-event"></i> {tutoria.fecha} | <i className="bi bi-clock"></i> {tutoria.hora}
+                            <i className="bi bi-calendar-event"></i> {tutoria.tut_fecha} | <i className="bi bi-clock"></i> {tutoria.tut_hora_inicio}
                           </p>
                         </div>
                       ))}
                     </div>
                   )}
                 </section>
-
 
                 <aside className="dashboard-card-panel">
                   <h3>Acciones rápidas</h3>
@@ -122,23 +145,20 @@ export default function EstudianteDashboard() {
                   </div>
                 </aside>
               </div>
+              {error && <p style={{ color: '#dc2626', marginTop: 12 }}>{error}</p>}
             </>
           )}
 
           {vistaActual === 'historial' && (
             <Historial solicitudes={listaSolicitudes} onCancelarSolicitud={cancelarSolicitud} />
           )}
-          {vistaActual === 'reportes' && (
-            <Reportes solicitudes={listaSolicitudes} />
-          )}
-          {vistaActual === 'calendario' && (
-            <Calendario solicitudes={listaSolicitudes} />
-          )}
+          {vistaActual === 'reportes' && <Reportes solicitudes={listaSolicitudes} />}
+          {vistaActual === 'calendario' && <Calendario solicitudes={listaSolicitudes} />}
         </main>
       </div>
 
       <Modal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} titulo="Nueva Solicitud de Tutoría">
-        <FormularioSolicitud onCancelar={() => setIsModalOpen(false)} onExito={manejarExitoSolicitud} />
+        <FormularioSolicitud onCancelar={() => setIsModalOpen(false)} onExito={manejarExitoSolicitud} estudianteId={estudianteId} />
       </Modal>
     </div>
   );

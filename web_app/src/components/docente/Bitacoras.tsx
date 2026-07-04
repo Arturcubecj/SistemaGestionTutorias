@@ -1,117 +1,128 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import Modal from '../Modal';
+import {
+  obtenerBitacoras, crearBitacora, obtenerTutorias, getPerfil,
+} from '../../lib/api';
 
 export default function Bitacoras() {
   const [bitacoras, setBitacoras] = useState<any[]>([]);
-  const [tutoriasFinalizadas, setTutoriasFinalizadas] = useState<any[]>([]);
-  const [tutoriaSeleccionada, setTutoriaSeleccionada] = useState<string>('');
-  const [nota, setNota] = useState<string>('');
+  const [atendidas, setAtendidas] = useState<any[]>([]);
+  const [tutoriaId, setTutoriaId] = useState<string>('');
+  const [observaciones, setObservaciones] = useState<string>('');
+  const [recomendaciones, setRecomendaciones] = useState<string>('');
+  const [requiereSeguimiento, setRequiereSeguimiento] = useState<boolean>(false);
   const [isModalOpen, setIsModalOpen] = useState<boolean>(false);
   const [busqueda, setBusqueda] = useState('');
 
-  useEffect(() => {
-    //  Cargamos bitácoras guardadas
-    const bitacorasGuardadas = JSON.parse(localStorage.getItem('bitacoras_docente') || '[]');
-    setBitacoras(bitacorasGuardadas);
+  const perfil = typeof window !== 'undefined' ? getPerfil() : null;
+  const docenteId = perfil?.doc_id || null;
 
-    // filtro para mostrar solo bitacoras finalizadas
-    if (isModalOpen) {
-      const todasLasTutorias = JSON.parse(localStorage.getItem('tutorias_locales') || '[]');
-      const pendientesDeBitacora = todasLasTutorias.filter((t: any) => {
-        const esFinalizada = t.estado === 'Finalizada';
-        const yaTieneBitacora = bitacorasGuardadas.some((b: any) => 
-          b.tutoria.includes(t.asignatura) && b.tutoria.includes(t.fecha)
-        );
-        return esFinalizada && !yaTieneBitacora;
-      });
+  const cargar = useCallback(async () => {
+    const bits = await obtenerBitacoras();
+    setBitacoras(bits);
+    // Tutorías atendidas del docente que aún no tienen bitácora
+    const tuts = docenteId ? await obtenerTutorias({ docenteId, estado: 'ATENDIDA' }) : [];
+    const conBitacora = new Set(bits.map((b: any) => b.bit_tutoria_id));
+    setAtendidas(tuts.filter((t: any) => !conBitacora.has(t.tut_id)));
+  }, [docenteId]);
 
-      setTutoriasFinalizadas(pendientesDeBitacora);
-    }
-  }, [isModalOpen]);
+  useEffect(() => { cargar(); }, [cargar]);
 
-  const guardarBitacora = () => {
-    if (!tutoriaSeleccionada || !nota.trim()) {
-      alert("Por favor, selecciona una tutoría y escribe una nota.");
+  const guardar = async () => {
+    if (!tutoriaId || !observaciones.trim()) {
+      alert('Selecciona una tutoría y escribe las observaciones.');
       return;
     }
-
-    const nuevaBitacora = {
-      id: Date.now(),
-      tutoria: tutoriaSeleccionada,
-      nota: nota
-    };
-
-    const listaActualizada = [...bitacoras, nuevaBitacora];
-    
-    setBitacoras(listaActualizada);
-    localStorage.setItem('bitacoras_docente', JSON.stringify(listaActualizada));
-
-    alert("Bitácora guardada con éxito.");
-    setTutoriaSeleccionada('');
-    setNota('');
-    setIsModalOpen(false);
+    const res = await crearBitacora({
+      bit_tutoria_id: Number(tutoriaId),
+      bit_observaciones: observaciones,
+      bit_recomendaciones: recomendaciones || null,
+      bit_requiere_seguimiento: requiereSeguimiento,
+    });
+    if (res.result) {
+      setIsModalOpen(false);
+      setTutoriaId(''); setObservaciones(''); setRecomendaciones(''); setRequiereSeguimiento(false);
+      cargar();
+    } else {
+      alert(res.message || 'No se pudo guardar la bitácora.');
+    }
   };
 
-  const bitacorasFiltradas = bitacoras.filter(b => 
-    b.tutoria.toLowerCase().includes(busqueda.toLowerCase())
-  );
+  const filtradas = bitacoras.filter((b) =>
+    (b.asignatura || '').toLowerCase().includes(busqueda.toLowerCase()) ||
+    (b.bit_observaciones || '').toLowerCase().includes(busqueda.toLowerCase()));
 
   return (
     <section className="dashboard-card-panel">
-      <div className="header-con-boton">
+      <div className="facultades-header">
         <div>
-          <h3>Mis Bitácoras</h3>
-          <input 
-            type="text" 
-            placeholder="Buscar bitácora" 
-            className="horarios-input buscador-bitacora"
-            onChange={(e) => setBusqueda(e.target.value)}
-          />
+          <h3>Bitácoras de Atención</h3>
+          <p className="facultades-subtitle">Registro de observaciones de tus tutorías atendidas.</p>
         </div>
-        <button className="btn-agregar-horario" onClick={() => setIsModalOpen(true)}>+ Nueva Bitácora</button>
+        <button className="btn-nueva-facultad" onClick={() => setIsModalOpen(true)}>
+          <i className="bi bi-plus-lg"></i> Nueva Bitácora
+        </button>
       </div>
 
-      <div className="horarios-lista">
-        <ul>
-          {bitacorasFiltradas.length > 0 ? (
-            bitacorasFiltradas.map((b) => (
-              <li key={b.id} className="horario-item">
-                <div className="bitacora-content">
-                  <strong>{b.tutoria}</strong>
-                  <p>{b.nota}</p>
-                </div>
-              </li>
+      <div className="facultades-search-container">
+        <div className="facultades-search-box">
+          <i className="bi bi-search"></i>
+          <input className="facultades-search-input" placeholder="Buscar bitácora..." value={busqueda} onChange={(e) => setBusqueda(e.target.value)} />
+        </div>
+      </div>
+
+      <table className="custom-table">
+        <thead>
+          <tr>
+            <th>Asignatura</th>
+            <th>Observaciones</th>
+            <th>Recomendaciones</th>
+            <th>¿Requiere seguimiento?</th>
+          </tr>
+        </thead>
+        <tbody>
+          {filtradas.length > 0 ? (
+            filtradas.map((b) => (
+              <tr key={b.bit_id}>
+                <td>{b.asignatura || `Tutoría #${b.bit_tutoria_id}`}</td>
+                <td>{b.bit_observaciones}</td>
+                <td>{b.bit_recomendaciones || '-'}</td>
+                <td>{b.bit_requiere_seguimiento ? 'Sí' : 'No'}</td>
+              </tr>
             ))
           ) : (
-            <div className="empty-state">No hay bitácoras registradas.</div>
+            <tr><td colSpan={4} className="empty-state">No hay bitácoras registradas.</td></tr>
           )}
-        </ul>
-      </div>
+        </tbody>
+      </table>
 
-      <Modal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} titulo="Registrar Bitácora">
-        <div className="formulario-modal">
-          <div className="campo-grupo">
-            <label>Seleccionar Sesión Finalizada:</label>
-            <select className="horarios-input" value={tutoriaSeleccionada} onChange={(e) => setTutoriaSeleccionada(e.target.value)}>
-              <option value="">Selecciona Una Sesión</option>
-              {tutoriasFinalizadas.length > 0 ? (
-                tutoriasFinalizadas.map((t, idx) => (
-                  <option key={idx} value={`${t.asignatura} | ${t.fecha} | ${t.hora}`}>
-                    {t.asignatura} - {t.fecha} ({t.hora})
-                  </option>
-                ))
-              ) : (
-                <option disabled>No hay sesiones pendientes de bitácora.</option>
-              )}
+      <Modal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} titulo="Nueva Bitácora">
+        <div className="formulario-bitacora">
+          <div className="form-group">
+            <label>Tutoría atendida</label>
+            <select className="form-control" value={tutoriaId} onChange={(e) => setTutoriaId(e.target.value)}>
+              <option value="">Selecciona una tutoría</option>
+              {atendidas.map((t) => (
+                <option key={t.tut_id} value={t.tut_id}>{t.asignatura} - {t.estudiante} ({t.tut_fecha})</option>
+              ))}
             </select>
           </div>
-          <div className="campo-grupo">
-            <label>Comentarios:</label>
-            <textarea className="horarios-input" rows={4} value={nota} onChange={(e) => setNota(e.target.value)} />
+          <div className="form-group">
+            <label>Observaciones</label>
+            <textarea className="form-control" rows={3} value={observaciones} onChange={(e) => setObservaciones(e.target.value)} placeholder="¿Qué se trabajó en la tutoría?" />
           </div>
-          <button className="btn-agregar-horario btn-bloque" onClick={guardarBitacora}>
-            Guardar Bitácora
-          </button>
+          <div className="form-group">
+            <label>Recomendaciones (opcional)</label>
+            <textarea className="form-control" rows={2} value={recomendaciones} onChange={(e) => setRecomendaciones(e.target.value)} placeholder="Sugerencias para el estudiante" />
+          </div>
+          <div className="form-group" style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+            <input type="checkbox" checked={requiereSeguimiento} onChange={(e) => setRequiereSeguimiento(e.target.checked)} id="req-seg" />
+            <label htmlFor="req-seg" style={{ margin: 0 }}>Este caso requiere seguimiento académico</label>
+          </div>
+          <div className="form-actions">
+            <button type="button" className="btn-form cancelar" onClick={() => setIsModalOpen(false)}>Cancelar</button>
+            <button type="button" className="btn-form enviar" onClick={guardar}>Guardar Bitácora</button>
+          </div>
         </div>
       </Modal>
     </section>
