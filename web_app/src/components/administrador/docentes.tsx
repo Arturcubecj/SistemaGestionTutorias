@@ -1,304 +1,84 @@
-import { useState } from "react";
+import { useState, useEffect, useCallback } from "react";
 import Modal from "../Modal";
 import FormularioDocente from "./academica/docentes/FormularioDocente";
 import EliminarDocente from "./academica/docentes/EliminarDocente";
+import { obtenerDocentes, crearDocente, actualizarDocente, eliminarDocente } from "../../lib/api";
 
-
-const docentesIniciales = [
-  {
-    id: 1,
-    nombre: "Carlos Martínez",
-    titulo: "Ing.",
-    email: "c.martinez@ug.edu.ec",
-    facultad: "Facultad de Ciencias Matemáticas y Físicas",
-    especialidad: "Desarrollo de Software",
-    estado: "Activo",
-  },
-  {
-    id: 2,
-    nombre: "Laura Cedeño",
-    titulo: "Dra.",
-    email: "l.cedeno@ug.edu.ec",
-    facultad: "Facultad de Ciencias Matemáticas y Físicas",
-    especialidad: "Bases de Datos",
-    estado: "Activo",
-  },
-  {
-    id: 3,
-    nombre: "Juan Mora",
-    titulo: "Mg.",
-    email: "j.mora@ug.edu.ec",
-    facultad: "Facultad de Filosofía, Letras y Ciencias de la Educación",
-    especialidad: "Pedagogía",
-    estado: "Activo",
-  },
-  {
-    id: 4,
-    nombre: "Roberto Alvarado",
-    titulo: "Dr.",
-    email: "r.alvarado@ug.edu.ec",
-    facultad: "Facultad de Ciencias Matemáticas y Físicas",
-    especialidad: "Matemáticas",
-    estado: "Inactivo",
-  },
-  {
-    id: 5,
-    nombre: "Sofía Reyes",
-    titulo: "Ing.",
-    email: "s.reyes@ug.edu.ec",
-    facultad: "Facultad de Ingeniería Industrial",
-    especialidad: "Procesos Industriales",
-    estado: "Activo",
-  },
-];
-
-const facultadesDisponibles = [
-  "Facultad de Ciencias Matemáticas y Físicas",
-  "Facultad de Ciencias Naturales",
-  "Facultad de Filosofía, Letras y Ciencias de la Educación",
-  "Facultad de Ciencias Médicas",
-  "Facultad de Ingeniería Industrial",
-];
-
-const titulosDisponibles = ["Ing.", "Lic.", "Mg.", "Dr.", "Dra.", "PhD."];
-
-const formVacio = {
-  nombre: "",
-  titulo: "Ing.",
-  email: "",
-  facultad: "",
-  especialidad: "",
-  estado: "Activo",
-};
+const formVacio = { doc_cedula: "", doc_nombres: "", doc_apellidos: "", doc_correo: "", doc_telefono: "" };
 
 export default function DocentesPage() {
-  const [docentes, setDocentes] = useState(docentesIniciales);
+  const [docentes, setDocentes] = useState([]);
   const [busqueda, setBusqueda] = useState("");
   const [modalAbierto, setModalAbierto] = useState(null);
   const [seleccionado, setSeleccionado] = useState(null);
   const [formData, setFormData] = useState(formVacio);
+  const [cargando, setCargando] = useState(true);
+  const [error, setError] = useState("");
 
-  const docentesFiltrados = docentes.filter(
-    (d) =>
-      d.nombre.toLowerCase().includes(busqueda.toLowerCase()) ||
-      d.email.toLowerCase().includes(busqueda.toLowerCase()) ||
-      d.especialidad.toLowerCase().includes(busqueda.toLowerCase()) ||
-      d.facultad.toLowerCase().includes(busqueda.toLowerCase()),
-  );
+  const cargar = useCallback(async () => {
+    setCargando(true); setError("");
+    try { setDocentes(await obtenerDocentes()); }
+    catch { setError("No se pudieron cargar los docentes."); } finally { setCargando(false); }
+  }, []);
+  useEffect(() => { cargar(); }, [cargar]);
 
-  const abrirCrear = () => {
-    setFormData(formVacio);
-    setModalAbierto("crear");
-  };
-  const abrirEditar = (d) => {
-    setSeleccionado(d);
-    setFormData({
-      nombre: d.nombre,
-      titulo: d.titulo,
-      email: d.email,
-      facultad: d.facultad,
-      especialidad: d.especialidad,
-      estado: d.estado,
-    });
-    setModalAbierto("editar");
-  };
-  const abrirEliminar = (d) => {
-    setSeleccionado(d);
-    setModalAbierto("eliminar");
-  };
-  const cerrarModal = () => {
-    setModalAbierto(null);
-    setSeleccionado(null);
-    setFormData(formVacio);
-  };
+  const filtradas = docentes.filter((d) =>
+    (`${d.doc_nombres} ${d.doc_apellidos}`).toLowerCase().includes(busqueda.toLowerCase()) ||
+    (d.doc_cedula || "").includes(busqueda));
 
-  const manejarCambio = (e) => {
-    const { name, value } = e.target;
-    setFormData((prev) => ({ ...prev, [name]: value }));
-  };
+  const abrirCrear = () => { setFormData(formVacio); setError(""); setModalAbierto("crear"); };
+  const abrirEditar = (d) => { setSeleccionado(d);
+    setFormData({ doc_cedula: d.doc_cedula, doc_nombres: d.doc_nombres, doc_apellidos: d.doc_apellidos, doc_correo: d.doc_correo, doc_telefono: d.doc_telefono || "" });
+    setError(""); setModalAbierto("editar"); };
+  const abrirEliminar = (d) => { setSeleccionado(d); setModalAbierto("eliminar"); };
+  const cerrarModal = () => { setModalAbierto(null); setSeleccionado(null); setFormData(formVacio); };
+  const manejarCambio = (e) => { const { name, value } = e.target; setFormData((p) => ({ ...p, [name]: value })); };
 
-  const manejarCrear = (e) => {
-    e.preventDefault();
-    setDocentes((prev) => [...prev, { id: Date.now(), ...formData }]);
-    cerrarModal();
-  };
-
-  const manejarEditar = (e) => {
-    e.preventDefault();
-    setDocentes((prev) =>
-      prev.map((d) => (d.id === seleccionado.id ? { ...d, ...formData } : d)),
-    );
-    cerrarModal();
-  };
-
-  const manejarEliminar = () => {
-    setDocentes((prev) => prev.filter((d) => d.id !== seleccionado.id));
-    cerrarModal();
-  };
+  const manejarCrear = async (e) => { e.preventDefault();
+    const res = await crearDocente(formData);
+    if (res.result) { cerrarModal(); cargar(); } else setError(res.message || "No se pudo crear."); };
+  const manejarEditar = async (e) => { e.preventDefault();
+    const res = await actualizarDocente({ doc_id: seleccionado.doc_id, ...formData });
+    if (res.result) { cerrarModal(); cargar(); } else setError(res.message || "No se pudo actualizar."); };
+  const manejarEliminar = async () => { const res = await eliminarDocente(seleccionado.doc_id);
+    if (res.result) { cerrarModal(); cargar(); } else setError(res.message || "No se pudo eliminar."); };
 
   return (
-    <div className="dashboard-layout">
-
-      <div className="dashboard-viewport">
-        <main className="main-content-body">
-          {/* Encabezado */}
-          <div className="docentes-header">
-            <div>
-              <h2 className="docentes-title">Docentes</h2>
-              <p className="docentes-subtitle">
-                Gestión de docentes registrados en el sistema.
-              </p>
-            </div>
-
-            <button onClick={abrirCrear} className="btn-nuevo-docente">
-              <i className="bi bi-plus-lg"></i>
-              Nuevo Docente
-            </button>
-          </div>
-
-          {/* Buscador */}
-          <div className="docentes-search-container">
-            <div className="docentes-search-box">
-              <i className="bi bi-search"></i>
-
-              <input
-                type="text"
-                placeholder="Buscar docente..."
-                value={busqueda}
-                onChange={(e) => setBusqueda(e.target.value)}
-                className="docentes-search-input"
-              />
-            </div>
-          </div>
-
-          {/* Tabla */}
-          <div className="docentes-table-container">
-            <table className="docentes-table">
-              <thead>
-                <tr className="docentes-table-head-row">
-                  {[
-                    "#",
-                    "Nombre",
-                    "Correo",
-                    "Facultad",
-                    "Especialidad",
-                    "Estado",
-                    "Acciones",
-                  ].map((h) => (
-                    <th key={h} className="docentes-table-head">
-                      {h}
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-
-              <tbody>
-                {docentesFiltrados.length > 0 ? (
-                  docentesFiltrados.map((d, i) => (
-                    <tr key={d.id} className="docentes-table-row">
-                      <td className="docentes-table-cell">{i + 1}</td>
-
-                      <td className="docentes-table-cell">
-                        <div className="docente-nombre">
-                          {d.titulo} {d.nombre}
-                        </div>
-                      </td>
-
-                      <td className="docentes-table-email">{d.email}</td>
-
-                      <td className="docentes-table-cell">{d.facultad}</td>
-
-                      <td className="docentes-table-cell">{d.especialidad}</td>
-
-                      <td className="docentes-table-cell">
-                        <span
-                          className={`estado-badge ${
-                            d.estado === "Activo"
-                              ? "estado-activo"
-                              : "estado-inactivo"
-                          }`}
-                        >
-                          {d.estado}
-                        </span>
-                      </td>
-
-                      <td className="docentes-table-cell">
-                        <div className="acciones-container">
-                          <button
-                            onClick={() => abrirEditar(d)}
-                            title="Editar"
-                            className="btn-accion btn-editar"
-                          >
-                            <i className="bi bi-pencil"></i>
-                          </button>
-
-                          <button
-                            onClick={() => abrirEliminar(d)}
-                            title="Eliminar"
-                            className="btn-accion btn-eliminar"
-                          >
-                            <i className="bi bi-trash"></i>
-                          </button>
-                        </div>
-                      </td>
-                    </tr>
-                  ))
-                ) : (
-                  <tr>
-                    <td colSpan={7} className="sin-resultados">
-                      No se encontraron docentes.
-                    </td>
-                  </tr>
-                )}
-              </tbody>
-            </table>
-          </div>
-        </main>
+    <div className="dashboard-layout"><div className="dashboard-viewport"><main className="main-content-body">
+      <div className="facultades-header">
+        <div><h2 className="facultades-title">Docentes</h2><p className="facultades-subtitle">Gestión de docentes tutores.</p></div>
+        <button onClick={abrirCrear} className="btn-nueva-facultad"><i className="bi bi-plus-lg"></i> Nuevo Docente</button>
       </div>
-
-      <Modal
-        isOpen={modalAbierto === "crear"}
-        onClose={cerrarModal}
-        titulo="Nuevo Docente"
-      >
-        <FormularioDocente
-          formData={formData}
-          onChange={manejarCambio}
-          onSubmit={manejarCrear}
-          onCancelar={cerrarModal}
-          textoBoton="Guardar"
-          facultades={facultadesDisponibles}
-          titulos={titulosDisponibles}
-        />
-      </Modal>
-
-      <Modal
-        isOpen={modalAbierto === "editar"}
-        onClose={cerrarModal}
-        titulo="Editar Docente"
-      >
-        <FormularioDocente
-          formData={formData}
-          onChange={manejarCambio}
-          onSubmit={manejarEditar}
-          onCancelar={cerrarModal}
-          textoBoton="Guardar Cambios"
-          facultades={facultadesDisponibles}
-          titulos={titulosDisponibles}
-        />
-      </Modal>
-
-      <Modal
-        isOpen={modalAbierto === "eliminar"}
-        onClose={cerrarModal}
-        titulo="Eliminar Docente"
-      >
-        <EliminarDocente
-          docente={seleccionado}
-          onConfirmar={manejarEliminar}
-          onCancelar={cerrarModal}
-        />
-      </Modal>
+      <div className="facultades-search-container"><div className="facultades-search-box"><i className="bi bi-search"></i>
+        <input type="text" className="facultades-search-input" placeholder="Buscar docente..." value={busqueda} onChange={(e) => setBusqueda(e.target.value)} /></div></div>
+      {error && <div className="facultades-empty" style={{ color: "#dc2626" }}>{error}</div>}
+      <div className="facultades-table-wrapper"><table className="facultades-table">
+        <thead><tr style={{ background: "#f1f5f9" }}>{["#", "Cédula", "Nombres", "Apellidos", "Correo", "Teléfono", "Acciones"].map((h) => (
+          <th key={h} style={{ padding: "12px 16px", textAlign: "left", fontWeight: 600, color: "#475569", fontSize: "0.82rem", textTransform: "uppercase", letterSpacing: "0.5px" }}>{h}</th>))}</tr></thead>
+        <tbody>
+          {cargando ? (<tr><td colSpan={7} className="facultades-empty">Cargando...</td></tr>)
+          : filtradas.length > 0 ? (filtradas.map((d, i) => (
+            <tr key={d.doc_id} style={{ borderTop: "1px solid #f1f5f9" }}>
+              <td style={{ padding: "14px 16px", color: "#334155" }}>{i + 1}</td>
+              <td style={{ padding: "14px 16px", color: "#334155" }}>{d.doc_cedula}</td>
+              <td style={{ padding: "14px 16px", color: "#334155" }}>{d.doc_nombres}</td>
+              <td style={{ padding: "14px 16px", color: "#334155" }}>{d.doc_apellidos}</td>
+              <td style={{ padding: "14px 16px", color: "#334155" }}>{d.doc_correo}</td>
+              <td style={{ padding: "14px 16px", color: "#334155" }}>{d.doc_telefono || "-"}</td>
+              <td style={{ padding: "14px 16px" }}><div className="acciones-container">
+                <button onClick={() => abrirEditar(d)} title="Editar" className="btn-icon btn-editar"><i className="bi bi-pencil"></i></button>
+                <button onClick={() => abrirEliminar(d)} title="Eliminar" className="btn-icon btn-eliminar"><i className="bi bi-trash"></i></button>
+              </div></td>
+            </tr>))) : (<tr><td colSpan={7} className="facultades-empty">No se encontraron docentes.</td></tr>)}
+        </tbody>
+      </table></div>
+    </main></div>
+    <Modal isOpen={modalAbierto === "crear"} onClose={cerrarModal} titulo="Nuevo Docente">
+      <FormularioDocente formData={formData} onChange={manejarCambio} onSubmit={manejarCrear} onCancelar={cerrarModal} textoBoton="Guardar" /></Modal>
+    <Modal isOpen={modalAbierto === "editar"} onClose={cerrarModal} titulo="Editar Docente">
+      <FormularioDocente formData={formData} onChange={manejarCambio} onSubmit={manejarEditar} onCancelar={cerrarModal} textoBoton="Guardar Cambios" /></Modal>
+    <Modal isOpen={modalAbierto === "eliminar"} onClose={cerrarModal} titulo="Eliminar Docente">
+      <EliminarDocente docente={seleccionado} onConfirmar={manejarEliminar} onCancelar={cerrarModal} /></Modal>
     </div>
   );
 }

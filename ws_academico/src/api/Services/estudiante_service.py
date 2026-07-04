@@ -1,7 +1,7 @@
 from flask import request
 from flask_restful import Resource
-from ws_academico.src.utils.general.logs import HandleLogs
-from ws_academico.src.utils.general.response import response_error, response_inserted, response_success, response_not_found
+from src.utils.general.logs import HandleLogs
+from src.utils.general.response import response_error, response_inserted, response_success, response_not_found
 
 from ..Components.estudiante_component import EstudianteComponent
 from ..Middleware.middleware import Middleware

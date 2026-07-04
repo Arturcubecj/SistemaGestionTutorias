@@ -1,6 +1,6 @@
-from ws_academico.src.utils.general.logs import HandleLogs
-from ws_academico.src.utils.database.connection_db import DataBaseHandle
-from ws_academico.src.utils.general.response import internal_response
+from src.utils.general.logs import HandleLogs
+from src.utils.database.connection_db import DataBaseHandle
+from src.utils.general.response import internal_response
 from datetime import datetime
 
 class ParaleloComponent:

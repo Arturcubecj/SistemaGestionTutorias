@@ -1,353 +1,83 @@
-import { useState } from "react";
+import { useState, useEffect, useCallback } from "react";
 import Modal from "../Modal";
 import FormularioPeriodo from "./academica/periodos/FormularioPeriodo";
 import EliminarPeriodo from "./academica/periodos/EliminarPeriodo";
+import { obtenerPeriodos, crearPeriodo, actualizarPeriodo, eliminarPeriodo } from "../../lib/api";
 
-const menuAdminEstructurado = [
-  {
-    categoria: "GENERAL",
-    items: [
-      {
-        nombre: "Inicio",
-        ruta: "/dashboards/administrador",
-        icono: "bi-house-door",
-      },
-    ],
-  },
-  {
-    categoria: "ADMINISTRACIÓN ACADÉMICA",
-    items: [
-      {
-        nombre: "Facultades",
-        ruta: "/dashboards/administrador/facultades",
-        icono: "bi-building",
-      },
-      {
-        nombre: "Carreras",
-        ruta: "/dashboards/administrador/carreras",
-        icono: "bi-diagram-3",
-      },
-      {
-        nombre: "Asignaturas",
-        ruta: "/dashboards/administrador/asignaturas",
-        icono: "bi-book",
-      },
-      {
-        nombre: "Periodos Académicos",
-        ruta: "/dashboards/administrador/periodos",
-        icono: "bi-calendar3",
-      },
-      {
-        nombre: "Docentes",
-        ruta: "/dashboards/administrador/docentes",
-        icono: "bi-person-badge",
-      },
-      {
-        nombre: "Estudiantes",
-        ruta: "/dashboards/administrador/estudiantes",
-        icono: "bi-people",
-      },
-    ],
-  },
-  {
-    categoria: "TUTORÍAS",
-    items: [
-      {
-        nombre: "Supervisar Tutorías",
-        ruta: "/dashboards/administrador/tutorias",
-        icono: "bi-calendar-check",
-      },
-      {
-        nombre: "Reportes",
-        ruta: "/dashboards/administrador/reportes",
-        icono: "bi-file-earmark-bar-graph",
-      },
-    ],
-  },
-  {
-    categoria: "AGENTE IA",
-    items: [
-      {
-        nombre: "Métricas de uso IA",
-        ruta: "/dashboards/administrador/metricas",
-        icono: "bi-graph-up",
-      },
-      {
-        nombre: "Preguntas Frecuentes",
-        ruta: "/dashboards/administrador/faq",
-        icono: "bi-question-circle",
-      },
-      {
-        nombre: "Base de Conocimiento",
-        ruta: "/dashboards/administrador/conocimiento",
-        icono: "bi-database",
-      },
-    ],
-  },
-];
-
-const periodosIniciales = [
-  {
-    id: 1,
-    nombre: "Periodo 2025-2026 CI",
-    codigo: "2025-CI",
-    fechaInicio: "2025-05-01",
-    fechaFin: "2025-09-30",
-    estado: "Cerrado",
-  },
-  {
-    id: 2,
-    nombre: "Periodo 2025-2026 CII",
-    codigo: "2025-CII",
-    fechaInicio: "2025-10-01",
-    fechaFin: "2026-03-31",
-    estado: "Cerrado",
-  },
-  {
-    id: 3,
-    nombre: "Periodo 2026-2027 CI",
-    codigo: "2026-CI",
-    fechaInicio: "2026-05-01",
-    fechaFin: "2026-09-30",
-    estado: "Activo",
-  },
-  {
-    id: 4,
-    nombre: "Periodo 2026-2027 CII",
-    codigo: "2026-CII",
-    fechaInicio: "2026-10-01",
-    fechaFin: "2027-03-31",
-    estado: "Planificado",
-  },
-];
-
-const formVacio = {
-  nombre: "",
-  codigo: "",
-  fechaInicio: "",
-  fechaFin: "",
-  estado: "Planificado",
-};
-
-const colorEstado = {
-  Activo: { bg: "#dcfce7", color: "#16a34a" },
-  Planificado: { bg: "#dbeafe", color: "#1d4ed8" },
-  Cerrado: { bg: "#f1f5f9", color: "#475569" },
-};
+const formVacio = { prd_name: "", prd_fecha_inicio: "", prd_fecha_fin: "", prd_activo: "true" };
 
 export default function PeriodosPage() {
-  const [periodos, setPeriodos] = useState(periodosIniciales);
+  const [periodos, setPeriodos] = useState([]);
   const [busqueda, setBusqueda] = useState("");
   const [modalAbierto, setModalAbierto] = useState(null);
   const [seleccionado, setSeleccionado] = useState(null);
   const [formData, setFormData] = useState(formVacio);
+  const [cargando, setCargando] = useState(true);
+  const [error, setError] = useState("");
 
-  const periodosFiltrados = periodos.filter(
-    (p) =>
-      p.nombre.toLowerCase().includes(busqueda.toLowerCase()) ||
-      p.codigo.toLowerCase().includes(busqueda.toLowerCase()),
-  );
+  const cargar = useCallback(async () => {
+    setCargando(true); setError("");
+    try { setPeriodos(await obtenerPeriodos()); }
+    catch { setError("No se pudieron cargar los periodos."); } finally { setCargando(false); }
+  }, []);
+  useEffect(() => { cargar(); }, [cargar]);
 
-  const abrirCrear = () => {
-    setFormData(formVacio);
-    setModalAbierto("crear");
-  };
-  const abrirEditar = (p) => {
-    setSeleccionado(p);
-    setFormData({
-      nombre: p.nombre,
-      codigo: p.codigo,
-      fechaInicio: p.fechaInicio,
-      fechaFin: p.fechaFin,
-      estado: p.estado,
-    });
-    setModalAbierto("editar");
-  };
-  const abrirEliminar = (p) => {
-    setSeleccionado(p);
-    setModalAbierto("eliminar");
-  };
-  const cerrarModal = () => {
-    setModalAbierto(null);
-    setSeleccionado(null);
-    setFormData(formVacio);
-  };
+  const filtradas = periodos.filter((p) => (p.prd_name || "").toLowerCase().includes(busqueda.toLowerCase()));
 
-  const manejarCambio = (e) => {
-    const { name, value } = e.target;
-    setFormData((prev) => ({ ...prev, [name]: value }));
-  };
+  const abrirCrear = () => { setFormData(formVacio); setError(""); setModalAbierto("crear"); };
+  const abrirEditar = (p) => { setSeleccionado(p);
+    setFormData({ prd_name: p.prd_name, prd_fecha_inicio: (p.prd_fecha_inicio || "").substring(0,10), prd_fecha_fin: (p.prd_fecha_fin || "").substring(0,10), prd_activo: String(p.prd_activo) });
+    setError(""); setModalAbierto("editar"); };
+  const abrirEliminar = (p) => { setSeleccionado(p); setModalAbierto("eliminar"); };
+  const cerrarModal = () => { setModalAbierto(null); setSeleccionado(null); setFormData(formVacio); };
+  const manejarCambio = (e) => { const { name, value } = e.target; setFormData((pr) => ({ ...pr, [name]: value })); };
 
-  const manejarCrear = (e) => {
-    e.preventDefault();
-    setPeriodos((prev) => [...prev, { id: Date.now(), ...formData }]);
-    cerrarModal();
-  };
-
-  const manejarEditar = (e) => {
-    e.preventDefault();
-    setPeriodos((prev) =>
-      prev.map((p) => (p.id === seleccionado.id ? { ...p, ...formData } : p)),
-    );
-    cerrarModal();
-  };
-
-  const manejarEliminar = () => {
-    setPeriodos((prev) => prev.filter((p) => p.id !== seleccionado.id));
-    cerrarModal();
-  };
+  const manejarCrear = async (e) => { e.preventDefault();
+    const res = await crearPeriodo({ ...formData, prd_activo: formData.prd_activo === "true" });
+    if (res.result) { cerrarModal(); cargar(); } else setError(res.message || "No se pudo crear."); };
+  const manejarEditar = async (e) => { e.preventDefault();
+    const res = await actualizarPeriodo({ prd_id: seleccionado.prd_id, ...formData, prd_activo: formData.prd_activo === "true" });
+    if (res.result) { cerrarModal(); cargar(); } else setError(res.message || "No se pudo actualizar."); };
+  const manejarEliminar = async () => { const res = await eliminarPeriodo(seleccionado.prd_id);
+    if (res.result) { cerrarModal(); cargar(); } else setError(res.message || "No se pudo eliminar."); };
 
   return (
-    <div className="dashboard-layout">
-
-      <div className="dashboard-viewport">
-        <main className="main-content-body">
-          {/* Encabezado */}
-          <div className="periodos-header">
-            <div>
-              <h2 className="periodos-title">Periodos Académicos</h2>
-              <p className="periodos-subtitle">
-                Gestión de periodos académicos registrados en el sistema.
-              </p>
-            </div>
-
-            <button onClick={abrirCrear} className="btn-nuevo-periodo">
-              <i className="bi bi-plus-lg"></i>
-              Nuevo Periodo
-            </button>
-          </div>
-
-          {/* Buscador */}
-          <div className="periodos-search-container">
-            <div className="periodos-search-box">
-              <i className="bi bi-search"></i>
-
-              <input
-                type="text"
-                placeholder="Buscar periodo..."
-                value={busqueda}
-                onChange={(e) => setBusqueda(e.target.value)}
-                className="periodos-search-input"
-              />
-            </div>
-          </div>
-
-          {/* Tabla */}
-          <div className="periodos-table-container">
-            <table className="periodos-table">
-              <thead>
-                <tr className="periodos-table-header-row">
-                  {[
-                    "#",
-                    "Nombre",
-                    "Código",
-                    "Fecha Inicio",
-                    "Fecha Fin",
-                    "Estado",
-                    "Acciones",
-                  ].map((h) => (
-                    <th key={h} className="periodos-table-header">
-                      {h}
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-
-              <tbody>
-                {periodosFiltrados.length > 0 ? (
-                  periodosFiltrados.map((p, i) => (
-                    <tr key={p.id} className="periodos-table-row">
-                      <td className="periodos-table-cell">{i + 1}</td>
-                      <td className="periodos-table-cell">{p.nombre}</td>
-                      <td className="periodos-table-cell">{p.codigo}</td>
-                      <td className="periodos-table-cell">{p.fechaInicio}</td>
-                      <td className="periodos-table-cell">{p.fechaFin}</td>
-
-                      <td className="periodos-table-cell">
-                        <span
-                          className="estado-badge"
-                          style={{
-                            background: colorEstado[p.estado]?.bg,
-                            color: colorEstado[p.estado]?.color,
-                          }}
-                        >
-                          {p.estado}
-                        </span>
-                      </td>
-
-                      <td className="periodos-table-cell">
-                        <div className="acciones-container">
-                          <button
-                            onClick={() => abrirEditar(p)}
-                            title="Editar"
-                            className="btn-accion btn-editar"
-                          >
-                            <i className="bi bi-pencil"></i>
-                          </button>
-
-                          <button
-                            onClick={() => abrirEliminar(p)}
-                            title="Eliminar"
-                            className="btn-accion btn-eliminar"
-                          >
-                            <i className="bi bi-trash"></i>
-                          </button>
-                        </div>
-                      </td>
-                    </tr>
-                  ))
-                ) : (
-                  <tr>
-                    <td colSpan={7} className="sin-registros">
-                      No se encontraron periodos.
-                    </td>
-                  </tr>
-                )}
-              </tbody>
-            </table>
-          </div>
-        </main>
+    <div className="dashboard-layout"><div className="dashboard-viewport"><main className="main-content-body">
+      <div className="facultades-header">
+        <div><h2 className="facultades-title">Periodos Académicos</h2><p className="facultades-subtitle">Gestión de periodos lectivos.</p></div>
+        <button onClick={abrirCrear} className="btn-nueva-facultad"><i className="bi bi-plus-lg"></i> Nuevo Periodo</button>
       </div>
-
-      <Modal
-        isOpen={modalAbierto === "crear"}
-        onClose={cerrarModal}
-        titulo="Nuevo Periodo Académico"
-      >
-        <FormularioPeriodo
-          formData={formData}
-          onChange={manejarCambio}
-          onSubmit={manejarCrear}
-          onCancelar={cerrarModal}
-          textoBoton="Guardar"
-        />
-      </Modal>
-
-      <Modal
-        isOpen={modalAbierto === "editar"}
-        onClose={cerrarModal}
-        titulo="Editar Periodo Académico"
-      >
-        <FormularioPeriodo
-          formData={formData}
-          onChange={manejarCambio}
-          onSubmit={manejarEditar}
-          onCancelar={cerrarModal}
-          textoBoton="Guardar Cambios"
-        />
-      </Modal>
-
-      <Modal
-        isOpen={modalAbierto === "eliminar"}
-        onClose={cerrarModal}
-        titulo="Eliminar Periodo Académico"
-      >
-        <EliminarPeriodo
-          periodo={seleccionado}
-          onConfirmar={manejarEliminar}
-          onCancelar={cerrarModal}
-        />
-      </Modal>
+      <div className="facultades-search-container"><div className="facultades-search-box"><i className="bi bi-search"></i>
+        <input type="text" className="facultades-search-input" placeholder="Buscar periodo..." value={busqueda} onChange={(e) => setBusqueda(e.target.value)} /></div></div>
+      {error && <div className="facultades-empty" style={{ color: "#dc2626" }}>{error}</div>}
+      <div className="facultades-table-wrapper"><table className="facultades-table">
+        <thead><tr style={{ background: "#f1f5f9" }}>{["#", "Nombre", "Inicio", "Fin", "Estado", "Acciones"].map((h) => (
+          <th key={h} style={{ padding: "12px 16px", textAlign: "left", fontWeight: 600, color: "#475569", fontSize: "0.82rem", textTransform: "uppercase", letterSpacing: "0.5px" }}>{h}</th>))}</tr></thead>
+        <tbody>
+          {cargando ? (<tr><td colSpan={6} className="facultades-empty">Cargando...</td></tr>)
+          : filtradas.length > 0 ? (filtradas.map((p, i) => (
+            <tr key={p.prd_id} style={{ borderTop: "1px solid #f1f5f9" }}>
+              <td style={{ padding: "14px 16px", color: "#334155" }}>{i + 1}</td>
+              <td style={{ padding: "14px 16px", color: "#334155" }}>{p.prd_name}</td>
+              <td style={{ padding: "14px 16px", color: "#334155" }}>{(p.prd_fecha_inicio || "").substring(0,10)}</td>
+              <td style={{ padding: "14px 16px", color: "#334155" }}>{(p.prd_fecha_fin || "").substring(0,10)}</td>
+              <td style={{ padding: "14px 16px" }}>
+                <span className={`estado-badge ${p.prd_activo ? "estado-activo" : "estado-inactivo"}`}>{p.prd_activo ? "Activo" : "Inactivo"}</span>
+              </td>
+              <td style={{ padding: "14px 16px" }}><div className="acciones-container">
+                <button onClick={() => abrirEditar(p)} title="Editar" className="btn-icon btn-editar"><i className="bi bi-pencil"></i></button>
+                <button onClick={() => abrirEliminar(p)} title="Eliminar" className="btn-icon btn-eliminar"><i className="bi bi-trash"></i></button>
+              </div></td>
+            </tr>))) : (<tr><td colSpan={6} className="facultades-empty">No se encontraron periodos.</td></tr>)}
+        </tbody>
+      </table></div>
+    </main></div>
+    <Modal isOpen={modalAbierto === "crear"} onClose={cerrarModal} titulo="Nuevo Periodo">
+      <FormularioPeriodo formData={formData} onChange={manejarCambio} onSubmit={manejarCrear} onCancelar={cerrarModal} textoBoton="Guardar" /></Modal>
+    <Modal isOpen={modalAbierto === "editar"} onClose={cerrarModal} titulo="Editar Periodo">
+      <FormularioPeriodo formData={formData} onChange={manejarCambio} onSubmit={manejarEditar} onCancelar={cerrarModal} textoBoton="Guardar Cambios" /></Modal>
+    <Modal isOpen={modalAbierto === "eliminar"} onClose={cerrarModal} titulo="Eliminar Periodo">
+      <EliminarPeriodo periodo={seleccionado} onConfirmar={manejarEliminar} onCancelar={cerrarModal} /></Modal>
     </div>
   );
 }

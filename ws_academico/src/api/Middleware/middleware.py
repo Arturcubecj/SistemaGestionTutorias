@@ -1,7 +1,7 @@
 from ..Components.jwt_component import JwtComponent
 from functools import wraps
 from flask import request
-from ws_academico.src.utils.general.response import response_unauthorize
+from src.utils.general.response import response_unauthorize
 
 class Middleware:
     @staticmethod

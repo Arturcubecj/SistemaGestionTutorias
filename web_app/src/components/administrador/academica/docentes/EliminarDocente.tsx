@@ -1,40 +1,19 @@
-export default function EliminarDocente({
-  docente,
-  onConfirmar,
-  onCancelar
-}) {
+export default function EliminarItem({ docente, onConfirmar, onCancelar }) {
   return (
-    <div className="eliminar-docente-container">
-      <i className="bi bi-exclamation-triangle-fill eliminar-docente-icon"></i>
-
-      <p className="eliminar-docente-text">
-        ¿Estás seguro de que deseas eliminar al docente
+    <div className="eliminar-facultad-container">
+      <i className="bi bi-exclamation-triangle-fill eliminar-facultad-icon"></i>
+      <p className="eliminar-facultad-text">
+        ¿Estás seguro de que deseas eliminar el docente
       </p>
-
-      <strong className="eliminar-docente-nombre">
-        {docente?.titulo} {docente?.nombre}?
+      <strong className="eliminar-facultad-nombre">
+        {docente?.doc_nombres}?
       </strong>
-
-      <p className="eliminar-docente-text">
-        Esta acción no se puede deshacer.
+      <p className="eliminar-facultad-text">
+        El registro se desactivará del sistema (eliminación lógica).
       </p>
-
       <div className="form-actions">
-        <button
-          type="button"
-          className="btn-form cancelar"
-          onClick={onCancelar}
-        >
-          Cancelar
-        </button>
-
-        <button
-          type="button"
-          onClick={onConfirmar}
-          className="btn-eliminar-confirmar"
-        >
-          Sí, eliminar
-        </button>
+        <button type="button" className="btn-form cancelar" onClick={onCancelar}>Cancelar</button>
+        <button type="button" className="btn-form eliminar" onClick={onConfirmar}>Sí, eliminar</button>
       </div>
     </div>
   );

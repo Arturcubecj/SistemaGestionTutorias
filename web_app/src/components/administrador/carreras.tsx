@@ -1,307 +1,124 @@
-import { useState } from "react";
+import { useState, useEffect, useCallback } from "react";
 import Modal from "../Modal";
 import FormularioCarrera from "./academica/carreras/FormularioCarrera";
 import EliminarCarrera from "./academica/carreras/EliminarCarrera";
+import {
+  obtenerCarreras, crearCarrera, actualizarCarrera, eliminarCarrera, obtenerFacultades,
+} from "../../lib/api";
 
-type Carrera = {
-  id: number;
-  nombre: string;
-  codigo: string;
-  facultad: string;
-  duracion: number;
-  estado: string;
-};
-
-type FormCarrera = {
-  nombre: string;
-  codigo: string;
-  facultad: string;
-  duracion: string;
-  estado: string;
-};
-
-
-const carrerasIniciales: Carrera[] = [
-  {
-    id: 1,
-    nombre: "Ingeniería en Software",
-    codigo: "ISW",
-    facultad: "Facultad de Ciencias Matemáticas y Físicas",
-    duracion: 5,
-    estado: "Activo",
-  },
-  {
-    id: 2,
-    nombre: "Ingeniería en Sistemas",
-    codigo: "ISI",
-    facultad: "Facultad de Ciencias Matemáticas y Físicas",
-    duracion: 5,
-    estado: "Activo",
-  },
-  {
-    id: 3,
-    nombre: "Ingeniería Industrial",
-    codigo: "IIN",
-    facultad: "Facultad de Ingeniería Industrial",
-    duracion: 5,
-    estado: "Activo",
-  },
-  {
-    id: 4,
-    nombre: "Medicina",
-    codigo: "MED",
-    facultad: "Facultad de Ciencias Médicas",
-    duracion: 6,
-    estado: "Activo",
-  },
-  {
-    id: 5,
-    nombre: "Biología",
-    codigo: "BIO",
-    facultad: "Facultad de Ciencias Naturales",
-    duracion: 4,
-    estado: "Inactivo",
-  },
-];
-
-const facultadesDisponibles = [
-  "Facultad de Ciencias Matemáticas y Físicas",
-  "Facultad de Ciencias Naturales",
-  "Facultad de Filosofía, Letras y Ciencias de la Educación",
-  "Facultad de Ciencias Médicas",
-  "Facultad de Ingeniería Industrial",
-];
-
-const formVacio: FormCarrera = {
-  nombre: "",
-  codigo: "",
-  facultad: "",
-  duracion: "",
-  estado: "Activo",
-};
+const formVacio = { car_name: "", car_description: "", car_facultad_id: "" };
 
 export default function CarrerasPage() {
-  const [carreras, setCarreras] = useState(carrerasIniciales);
+  const [carreras, setCarreras] = useState([]);
+  const [facultades, setFacultades] = useState([]);
   const [busqueda, setBusqueda] = useState("");
-  const [modalAbierto, setModalAbierto] = useState<null | "crear" | "editar" | "eliminar">(null);
-  const [seleccionado, setSeleccionado] = useState<Carrera | null>(null);
+  const [modalAbierto, setModalAbierto] = useState(null);
+  const [seleccionado, setSeleccionado] = useState(null);
   const [formData, setFormData] = useState(formVacio);
+  const [cargando, setCargando] = useState(true);
+  const [error, setError] = useState("");
 
-  const carrerasFiltradas = carreras.filter(
-    (c) =>
-      c.nombre.toLowerCase().includes(busqueda.toLowerCase()) ||
-      c.codigo.toLowerCase().includes(busqueda.toLowerCase()) ||
-      c.facultad.toLowerCase().includes(busqueda.toLowerCase()),
-  );
+  const cargar = useCallback(async () => {
+    setCargando(true); setError("");
+    try {
+      const [c, f] = await Promise.all([obtenerCarreras(), obtenerFacultades()]);
+      setCarreras(c); setFacultades(f);
+    } catch { setError("No se pudieron cargar las carreras."); }
+    finally { setCargando(false); }
+  }, []);
 
-  const abrirCrear = () => {
-    setFormData(formVacio);
-    setModalAbierto("crear");
-  };
-  const abrirEditar = (c: Carrera) => {
+  useEffect(() => { cargar(); }, [cargar]);
+
+  const nombreFacultad = (id) => facultades.find((f) => f.fac_id === id)?.fac_name || "-";
+  const filtradas = carreras.filter((c) => (c.car_name || "").toLowerCase().includes(busqueda.toLowerCase()));
+
+  const abrirCrear = () => { setFormData(formVacio); setError(""); setModalAbierto("crear"); };
+  const abrirEditar = (c) => {
     setSeleccionado(c);
-    setFormData({
-      nombre: c.nombre,
-      codigo: c.codigo,
-      facultad: c.facultad,
-      duracion: String(c.duracion),
-      estado: c.estado,
-    });
-    setModalAbierto("editar");
+    setFormData({ car_name: c.car_name, car_description: c.car_description, car_facultad_id: c.car_facultad_id });
+    setError(""); setModalAbierto("editar");
   };
-  const abrirEliminar = (c: Carrera) => {
-    setSeleccionado(c);
-    setModalAbierto("eliminar");
-  };
-  const cerrarModal = () => {
-    setModalAbierto(null);
-    setSeleccionado(null);
-    setFormData(formVacio);
-  };
+  const abrirEliminar = (c) => { setSeleccionado(c); setModalAbierto("eliminar"); };
+  const cerrarModal = () => { setModalAbierto(null); setSeleccionado(null); setFormData(formVacio); };
+  const manejarCambio = (e) => { const { name, value } = e.target; setFormData((p) => ({ ...p, [name]: value })); };
 
-  const manejarCambio = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
-    const { name, value } = e.target;
-    setFormData((prev) => ({ ...prev, [name]: value }));
-  };
-
-  const manejarCrear = (e) => {
+  const manejarCrear = async (e) => {
     e.preventDefault();
-    setCarreras((prev) => [
-      ...prev,
-      { id: Date.now(), ...formData, duracion: Number(formData.duracion) },
-    ]);
-    cerrarModal();
+    const res = await crearCarrera({ ...formData, car_facultad_id: Number(formData.car_facultad_id) });
+    if (res.result) { cerrarModal(); cargar(); } else setError(res.message || "No se pudo crear.");
   };
-
-  const manejarEditar = (e) => {
+  const manejarEditar = async (e) => {
     e.preventDefault();
-    setCarreras((prev) =>
-      prev.map((c) =>
-        c.id === seleccionado?.id
-          ? { ...c, ...formData, duracion: Number(formData.duracion) }
-          : c,
-      ),
-    );
-    cerrarModal();
+    const res = await actualizarCarrera({ car_id: seleccionado.car_id, ...formData, car_facultad_id: Number(formData.car_facultad_id) });
+    if (res.result) { cerrarModal(); cargar(); } else setError(res.message || "No se pudo actualizar.");
   };
-
-  const manejarEliminar = () => {
-    setCarreras((prev) => prev.filter((c) => c.id !== seleccionado?.id));
-    cerrarModal();
+  const manejarEliminar = async () => {
+    const res = await eliminarCarrera(seleccionado.car_id);
+    if (res.result) { cerrarModal(); cargar(); } else setError(res.message || "No se pudo eliminar.");
   };
 
   return (
     <div className="dashboard-layout">
-
       <div className="dashboard-viewport">
         <main className="main-content-body">
-          {/* Encabezado */}
-          <div className="carreras-header">
+          <div className="facultades-header">
             <div>
-              <h2 className="carreras-title">Carreras</h2>
-              <p className="carreras-subtitle">
-                Gestión de carreras registradas en el sistema.
-              </p>
+              <h2 className="facultades-title">Carreras</h2>
+              <p className="facultades-subtitle">Gestión de carreras por facultad.</p>
             </div>
-
-            <button onClick={abrirCrear} className="btn-nueva-carrera">
-              <i className="bi bi-plus-lg"></i>
-              Nueva Carrera
-            </button>
+            <button onClick={abrirCrear} className="btn-nueva-facultad"><i className="bi bi-plus-lg"></i> Nueva Carrera</button>
           </div>
-
-          {/* Buscador */}
-          <div className="carreras-search-container">
-            <div className="carreras-search-box">
+          <div className="facultades-search-container">
+            <div className="facultades-search-box">
               <i className="bi bi-search"></i>
-
-              <input
-                type="text"
-                placeholder="Buscar carrera..."
-                value={busqueda}
-                onChange={(e) => setBusqueda(e.target.value)}
-                className="carreras-search-input"
-              />
+              <input type="text" className="facultades-search-input" placeholder="Buscar carrera..."
+                value={busqueda} onChange={(e) => setBusqueda(e.target.value)} />
             </div>
           </div>
-
-          {/* Tabla */}
-          <div className="carreras-table-container">
-            <table className="carreras-table">
+          {error && <div className="facultades-empty" style={{ color: "#dc2626" }}>{error}</div>}
+          <div className="facultades-table-wrapper">
+            <table className="facultades-table">
               <thead>
-                <tr className="carreras-table-header-row">
-                  {[
-                    "#",
-                    "Nombre",
-                    "Código",
-                    "Facultad",
-                    "Duración (años)",
-                    "Estado",
-                    "Acciones",
-                  ].map((h) => (
-                    <th key={h} className="carreras-table-header">
-                      {h}
-                    </th>
+                <tr style={{ background: "#f1f5f9" }}>
+                  {["#", "Nombre", "Facultad", "Descripción", "Acciones"].map((h) => (
+                    <th key={h} style={{ padding: "12px 16px", textAlign: "left", fontWeight: 600, color: "#475569", fontSize: "0.82rem", textTransform: "uppercase", letterSpacing: "0.5px" }}>{h}</th>
                   ))}
                 </tr>
               </thead>
-
               <tbody>
-                {carrerasFiltradas.length > 0 ? (
-                  carrerasFiltradas.map((c, i) => (
-                    <tr key={c.id} className="carreras-table-row">
-                      <td className="carreras-table-cell">{i + 1}</td>
-                      <td className="carreras-table-cell">{c.nombre}</td>
-                      <td className="carreras-table-cell">{c.codigo}</td>
-                      <td className="carreras-table-cell">{c.facultad}</td>
-                      <td className="carreras-table-cell">{c.duracion}</td>
-
-                      <td className="carreras-table-cell">
-                        <span
-                          className={`estado-badge ${
-                            c.estado === "Activo"
-                              ? "estado-activo"
-                              : "estado-inactivo"
-                          }`}
-                        >
-                          {c.estado}
-                        </span>
-                      </td>
-
-                      <td className="carreras-table-cell">
+                {cargando ? (
+                  <tr><td colSpan={5} className="facultades-empty">Cargando...</td></tr>
+                ) : filtradas.length > 0 ? (
+                  filtradas.map((c, i) => (
+                    <tr key={c.car_id} style={{ borderTop: "1px solid #f1f5f9" }}>
+                      <td style={{ padding: "14px 16px", color: "#334155" }}>{i + 1}</td>
+                      <td style={{ padding: "14px 16px", color: "#334155" }}>{c.car_name}</td>
+                      <td style={{ padding: "14px 16px", color: "#334155" }}>{c.fac_name || nombreFacultad(c.car_facultad_id)}</td>
+                      <td style={{ padding: "14px 16px", color: "#334155" }}>{c.car_description}</td>
+                      <td style={{ padding: "14px 16px" }}>
                         <div className="acciones-container">
-                          <button
-                            onClick={() => abrirEditar(c)}
-                            title="Editar"
-                            className="btn-accion btn-editar"
-                          >
-                            <i className="bi bi-pencil"></i>
-                          </button>
-
-                          <button
-                            onClick={() => abrirEliminar(c)}
-                            title="Eliminar"
-                            className="btn-accion btn-eliminar"
-                          >
-                            <i className="bi bi-trash"></i>
-                          </button>
+                          <button onClick={() => abrirEditar(c)} title="Editar" className="btn-icon btn-editar"><i className="bi bi-pencil"></i></button>
+                          <button onClick={() => abrirEliminar(c)} title="Eliminar" className="btn-icon btn-eliminar"><i className="bi bi-trash"></i></button>
                         </div>
                       </td>
                     </tr>
                   ))
                 ) : (
-                  <tr>
-                    <td colSpan={7} className="sin-registros">
-                      No se encontraron carreras.
-                    </td>
-                  </tr>
+                  <tr><td colSpan={5} className="facultades-empty">No se encontraron carreras.</td></tr>
                 )}
               </tbody>
             </table>
           </div>
         </main>
       </div>
-
-      <Modal
-        isOpen={modalAbierto === "crear"}
-        onClose={cerrarModal}
-        titulo="Nueva Carrera"
-      >
-        <FormularioCarrera
-          formData={formData}
-          onChange={manejarCambio}
-          onSubmit={manejarCrear}
-          onCancelar={cerrarModal}
-          textoBoton="Guardar"
-          facultades={facultadesDisponibles}
-        />
+      <Modal isOpen={modalAbierto === "crear"} onClose={cerrarModal} titulo="Nueva Carrera">
+        <FormularioCarrera formData={formData} onChange={manejarCambio} onSubmit={manejarCrear} onCancelar={cerrarModal} textoBoton="Guardar" facultades={facultades} />
       </Modal>
-
-      <Modal
-        isOpen={modalAbierto === "editar"}
-        onClose={cerrarModal}
-        titulo="Editar Carrera"
-      >
-        <FormularioCarrera
-          formData={formData}
-          onChange={manejarCambio}
-          onSubmit={manejarEditar}
-          onCancelar={cerrarModal}
-          textoBoton="Guardar Cambios"
-          facultades={facultadesDisponibles}
-        />
+      <Modal isOpen={modalAbierto === "editar"} onClose={cerrarModal} titulo="Editar Carrera">
+        <FormularioCarrera formData={formData} onChange={manejarCambio} onSubmit={manejarEditar} onCancelar={cerrarModal} textoBoton="Guardar Cambios" facultades={facultades} />
       </Modal>
-
-      <Modal
-        isOpen={modalAbierto === "eliminar"}
-        onClose={cerrarModal}
-        titulo="Eliminar Carrera"
-      >
-        <EliminarCarrera
-          carrera={seleccionado}
-          onConfirmar={manejarEliminar}
-          onCancelar={cerrarModal}
-        />
+      <Modal isOpen={modalAbierto === "eliminar"} onClose={cerrarModal} titulo="Eliminar Carrera">
+        <EliminarCarrera carrera={seleccionado} onConfirmar={manejarEliminar} onCancelar={cerrarModal} />
       </Modal>
     </div>
   );

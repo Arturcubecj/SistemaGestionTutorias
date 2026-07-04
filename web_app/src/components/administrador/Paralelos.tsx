@@ -1,246 +1,93 @@
-import { useState } from "react";
+import { useState, useEffect, useCallback } from "react";
 import Modal from "../Modal";
 import FormularioParalelo from "./academica/cursos/FormularioParalelo";
 import EliminarParalelo from "./academica/cursos/EliminarParalelo";
+import {
+  obtenerParalelos, crearParalelo, actualizarParalelo, eliminarParalelo,
+  obtenerAsignaturas, obtenerPeriodos, obtenerDocentes,
+} from "../../lib/api";
 
-type Paralelo = {
-  id: number;
-  nombre: string;
-  asignatura: string;
-  docente: string;
-  periodo: string;
-  capacidad: number;
-  estado: string;
-};
-
-type FormDataParalelo = {
-  nombre: string;
-  asignatura: string;
-  docente: string;
-  periodo: string;
-  capacidad: string;
-  estado: string;
-};
-
-
-const asignaturasDisponibles = [
-  "Desarrollo de Aplicaciones Web",
-  "Base de Datos",
-  "Programación Orientada a Objetos",
-  "Estructuras de Datos",
-  "Redes de Computadoras",
-];
-
-const docentesDisponibles = [
-  "Dr. Carlos Mendoza",
-  "Ing. Patricia Vega",
-  "Msc. Roberto Alvarado",
-  "Ing. Lucia Fernández",
-];
-
-const periodosDisponibles = [
-  "2025-2026 CI",
-  "2025-2026 CII",
-  "2026-2027 CI",
-];
-
-const paralelosIniciales: Paralelo[] = [
-  { id: 1, nombre: "Paralelo A", asignatura: "Desarrollo de Aplicaciones Web", docente: "Dr. Carlos Mendoza", periodo: "2026-2027 CI", capacidad: 35, estado: "Activo" },
-  { id: 2, nombre: "Paralelo B", asignatura: "Base de Datos", docente: "Ing. Patricia Vega", periodo: "2026-2027 CI", capacidad: 30, estado: "Activo" },
-  { id: 3, nombre: "Paralelo A", asignatura: "Estructuras de Datos", docente: "Msc. Roberto Alvarado", periodo: "2025-2026 CII", capacidad: 40, estado: "Inactivo" },
-];
-
-const formVacio: FormDataParalelo = {
-  nombre: "",
-  asignatura: "",
-  docente: "",
-  periodo: "",
-  capacidad: "",
-  estado: "Activo",
-};
+const formVacio = { par_name: "", par_asignatura_id: "", par_periodo_id: "", par_docente_id: "" };
 
 export default function ParalelosPage() {
-  const [paralelos, setParalelos] = useState<Paralelo[]>(paralelosIniciales);
+  const [paralelos, setParalelos] = useState([]);
+  const [asignaturas, setAsignaturas] = useState([]);
+  const [periodos, setPeriodos] = useState([]);
+  const [docentes, setDocentes] = useState([]);
   const [busqueda, setBusqueda] = useState("");
-  const [modalAbierto, setModalAbierto] = useState<"crear" | "editar" | "eliminar" | null>(null);
-  const [seleccionado, setSeleccionado] = useState<Paralelo | null>(null);
-  const [formData, setFormData] = useState<FormDataParalelo>(formVacio);
+  const [modalAbierto, setModalAbierto] = useState(null);
+  const [seleccionado, setSeleccionado] = useState(null);
+  const [formData, setFormData] = useState(formVacio);
+  const [cargando, setCargando] = useState(true);
+  const [error, setError] = useState("");
 
-  const paralelosFiltrados = paralelos.filter(
-    (p) =>
-      p.nombre.toLowerCase().includes(busqueda.toLowerCase()) ||
-      p.asignatura.toLowerCase().includes(busqueda.toLowerCase()) ||
-      p.docente.toLowerCase().includes(busqueda.toLowerCase()) ||
-      p.periodo.toLowerCase().includes(busqueda.toLowerCase())
-  );
+  const cargar = useCallback(async () => {
+    setCargando(true); setError("");
+    try {
+      const [p, a, pe, d] = await Promise.all([obtenerParalelos(), obtenerAsignaturas(), obtenerPeriodos(), obtenerDocentes()]);
+      setParalelos(p); setAsignaturas(a); setPeriodos(pe); setDocentes(d);
+    } catch { setError("No se pudieron cargar los paralelos."); } finally { setCargando(false); }
+  }, []);
+  useEffect(() => { cargar(); }, [cargar]);
 
-  const abrirCrear = () => {
-    setFormData(formVacio);
-    setModalAbierto("crear");
-  };
-  const abrirEditar = (p: Paralelo) => {
-    setSeleccionado(p);
-    setFormData({
-      nombre: p.nombre,
-      asignatura: p.asignatura,
-      docente: p.docente,
-      periodo: p.periodo,
-      capacidad: String(p.capacidad),
-      estado: p.estado,
-    });
-    setModalAbierto("editar");
-  };
-  const abrirEliminar = (p: Paralelo) => {
-    setSeleccionado(p);
-    setModalAbierto("eliminar");
-  };
-  const cerrarModal = () => {
-    setModalAbierto(null);
-    setSeleccionado(null);
-    setFormData(formVacio);
-  };
+  const nombreAsignatura = (id) => { const a = asignaturas.find((x) => x.asi_id === id); return a ? `${a.asi_codigo} - ${a.asi_name}` : "-"; };
+  const nombrePeriodo = (id) => periodos.find((x) => x.prd_id === id)?.prd_name || "-";
+  const nombreDocente = (id) => { const d = docentes.find((x) => x.doc_id === id); return d ? `${d.doc_nombres} ${d.doc_apellidos}` : "-"; };
+  const filtradas = paralelos.filter((p) => (p.par_name || "").toLowerCase().includes(busqueda.toLowerCase()));
 
-  const manejarCambio = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
-    const { name, value } = e.target;
-    setFormData((prev) => ({ ...prev, [name]: value }));
-  };
+  const abrirCrear = () => { setFormData(formVacio); setError(""); setModalAbierto("crear"); };
+  const abrirEditar = (p) => { setSeleccionado(p);
+    setFormData({ par_name: p.par_name, par_asignatura_id: p.par_asignatura_id, par_periodo_id: p.par_periodo_id, par_docente_id: p.par_docente_id });
+    setError(""); setModalAbierto("editar"); };
+  const abrirEliminar = (p) => { setSeleccionado(p); setModalAbierto("eliminar"); };
+  const cerrarModal = () => { setModalAbierto(null); setSeleccionado(null); setFormData(formVacio); };
+  const manejarCambio = (e) => { const { name, value } = e.target; setFormData((pr) => ({ ...pr, [name]: value })); };
 
-  const manejarCrear = (e: React.FormEvent) => {
-    e.preventDefault();
-    setParalelos((prev) => [...prev, { id: Date.now(), ...formData, capacidad: Number(formData.capacidad) }]);
-    cerrarModal();
-  };
-
-  const manejarEditar = (e: React.FormEvent) => {
-    e.preventDefault();
-    setParalelos((prev) =>
-      prev.map((p) =>
-        p.id === seleccionado?.id
-          ? { ...p, ...formData, capacidad: Number(formData.capacidad) }
-          : p
-      )
-    );
-    cerrarModal();
-  };
-
-  const manejarEliminar = () => {
-    setParalelos((prev) => prev.filter((p) => p.id !== seleccionado?.id));
-    cerrarModal();
-  };
+  const construirBody = () => ({ par_name: formData.par_name, par_asignatura_id: Number(formData.par_asignatura_id), par_periodo_id: Number(formData.par_periodo_id), par_docente_id: Number(formData.par_docente_id) });
+  const manejarCrear = async (e) => { e.preventDefault();
+    const res = await crearParalelo(construirBody());
+    if (res.result) { cerrarModal(); cargar(); } else setError(res.message || "No se pudo crear."); };
+  const manejarEditar = async (e) => { e.preventDefault();
+    const res = await actualizarParalelo({ par_id: seleccionado.par_id, ...construirBody() });
+    if (res.result) { cerrarModal(); cargar(); } else setError(res.message || "No se pudo actualizar."); };
+  const manejarEliminar = async () => { const res = await eliminarParalelo(seleccionado.par_id);
+    if (res.result) { cerrarModal(); cargar(); } else setError(res.message || "No se pudo eliminar."); };
 
   return (
-    <div className="dashboard-layout">
-
-      <div className="dashboard-viewport">
-        <main className="main-content-body">
-          <div className="estudiantes-header">
-            <div>
-              <h2 className="estudiantes-title">Paralelos</h2>
-              <p className="estudiantes-subtitle">
-                Gestión de paralelos o cursos registrados en el sistema.
-              </p>
-            </div>
-            <button onClick={abrirCrear} className="btn-nuevo-estudiante">
-              <i className="bi bi-plus-lg"></i>
-              Nuevo Paralelo
-            </button>
-          </div>
-
-          <div className="estudiantes-search-container">
-            <div className="estudiantes-search-box">
-              <i className="bi bi-search"></i>
-              <input
-                type="text"
-                placeholder="Buscar paralelo..."
-                value={busqueda}
-                onChange={(e) => setBusqueda(e.target.value)}
-                className="estudiantes-search-input"
-              />
-            </div>
-          </div>
-
-          <div className="estudiantes-table-container">
-            <table className="estudiantes-table">
-              <thead>
-                <tr className="estudiantes-table-head-row">
-                  {["#", "Nombre", "Asignatura", "Docente", "Periodo", "Capacidad", "Estado", "Acciones"].map((h) => (
-                    <th key={h} className="estudiantes-table-head">{h}</th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {paralelosFiltrados.length > 0 ? (
-                  paralelosFiltrados.map((p, i) => (
-                    <tr key={p.id} className="estudiantes-table-row">
-                      <td className="estudiantes-table-cell">{i + 1}</td>
-                      <td className="estudiantes-table-cell estudiante-nombre">{p.nombre}</td>
-                      <td className="estudiantes-table-cell">{p.asignatura}</td>
-                      <td className="estudiantes-table-cell">{p.docente}</td>
-                      <td className="estudiantes-table-cell">{p.periodo}</td>
-                      <td className="estudiantes-table-cell">{p.capacidad}</td>
-                      <td className="estudiantes-table-cell">
-                        <span className={`estudiante-estado-badge ${p.estado === "Activo" ? "estudiante-estado-activo" : "estudiante-estado-inactivo"}`}>
-                          {p.estado}
-                        </span>
-                      </td>
-                      <td className="estudiantes-table-cell">
-                        <div className="estudiantes-acciones-container">
-                          <button onClick={() => abrirEditar(p)} title="Editar" className="estudiante-btn-accion estudiante-btn-editar">
-                            <i className="bi bi-pencil"></i>
-                          </button>
-                          <button onClick={() => abrirEliminar(p)} title="Eliminar" className="estudiante-btn-accion estudiante-btn-eliminar">
-                            <i className="bi bi-trash"></i>
-                          </button>
-                        </div>
-                      </td>
-                    </tr>
-                  ))
-                ) : (
-                  <tr>
-                    <td colSpan={8} className="estudiantes-sin-resultados">
-                      No se encontraron paralelos.
-                    </td>
-                  </tr>
-                )}
-              </tbody>
-            </table>
-          </div>
-        </main>
+    <div className="dashboard-layout"><div className="dashboard-viewport"><main className="main-content-body">
+      <div className="facultades-header">
+        <div><h2 className="facultades-title">Paralelos / Cursos</h2><p className="facultades-subtitle">Gestión de paralelos por asignatura, periodo y docente.</p></div>
+        <button onClick={abrirCrear} className="btn-nueva-facultad"><i className="bi bi-plus-lg"></i> Nuevo Paralelo</button>
       </div>
-
-      <Modal isOpen={modalAbierto === "crear"} onClose={cerrarModal} titulo="Nuevo Paralelo">
-        <FormularioParalelo
-          formData={formData}
-          onChange={manejarCambio}
-          onSubmit={manejarCrear}
-          onCancelar={cerrarModal}
-          textoBoton="Guardar"
-          asignaturas={asignaturasDisponibles}
-          docentes={docentesDisponibles}
-          periodos={periodosDisponibles}
-        />
-      </Modal>
-
-      <Modal isOpen={modalAbierto === "editar"} onClose={cerrarModal} titulo="Editar Paralelo">
-        <FormularioParalelo
-          formData={formData}
-          onChange={manejarCambio}
-          onSubmit={manejarEditar}
-          onCancelar={cerrarModal}
-          textoBoton="Guardar Cambios"
-          asignaturas={asignaturasDisponibles}
-          docentes={docentesDisponibles}
-          periodos={periodosDisponibles}
-        />
-      </Modal>
-
-      <Modal isOpen={modalAbierto === "eliminar"} onClose={cerrarModal} titulo="Eliminar Paralelo">
-        <EliminarParalelo
-          paralelo={seleccionado}
-          onConfirmar={manejarEliminar}
-          onCancelar={cerrarModal}
-        />
-      </Modal>
+      <div className="facultades-search-container"><div className="facultades-search-box"><i className="bi bi-search"></i>
+        <input type="text" className="facultades-search-input" placeholder="Buscar paralelo..." value={busqueda} onChange={(e) => setBusqueda(e.target.value)} /></div></div>
+      {error && <div className="facultades-empty" style={{ color: "#dc2626" }}>{error}</div>}
+      <div className="facultades-table-wrapper"><table className="facultades-table">
+        <thead><tr style={{ background: "#f1f5f9" }}>{["#", "Paralelo", "Asignatura", "Periodo", "Docente", "Acciones"].map((h) => (
+          <th key={h} style={{ padding: "12px 16px", textAlign: "left", fontWeight: 600, color: "#475569", fontSize: "0.82rem", textTransform: "uppercase", letterSpacing: "0.5px" }}>{h}</th>))}</tr></thead>
+        <tbody>
+          {cargando ? (<tr><td colSpan={6} className="facultades-empty">Cargando...</td></tr>)
+          : filtradas.length > 0 ? (filtradas.map((p, i) => (
+            <tr key={p.par_id} style={{ borderTop: "1px solid #f1f5f9" }}>
+              <td style={{ padding: "14px 16px", color: "#334155" }}>{i + 1}</td>
+              <td style={{ padding: "14px 16px", color: "#334155" }}>{p.par_name}</td>
+              <td style={{ padding: "14px 16px", color: "#334155" }}>{p.asi_name || nombreAsignatura(p.par_asignatura_id)}</td>
+              <td style={{ padding: "14px 16px", color: "#334155" }}>{p.prd_name || nombrePeriodo(p.par_periodo_id)}</td>
+              <td style={{ padding: "14px 16px", color: "#334155" }}>{p.docente || nombreDocente(p.par_docente_id)}</td>
+              <td style={{ padding: "14px 16px" }}><div className="acciones-container">
+                <button onClick={() => abrirEditar(p)} title="Editar" className="btn-icon btn-editar"><i className="bi bi-pencil"></i></button>
+                <button onClick={() => abrirEliminar(p)} title="Eliminar" className="btn-icon btn-eliminar"><i className="bi bi-trash"></i></button>
+              </div></td>
+            </tr>))) : (<tr><td colSpan={6} className="facultades-empty">No se encontraron paralelos.</td></tr>)}
+        </tbody>
+      </table></div>
+    </main></div>
+    <Modal isOpen={modalAbierto === "crear"} onClose={cerrarModal} titulo="Nuevo Paralelo">
+      <FormularioParalelo formData={formData} onChange={manejarCambio} onSubmit={manejarCrear} onCancelar={cerrarModal} textoBoton="Guardar" asignaturas={asignaturas} periodos={periodos} docentes={docentes} /></Modal>
+    <Modal isOpen={modalAbierto === "editar"} onClose={cerrarModal} titulo="Editar Paralelo">
+      <FormularioParalelo formData={formData} onChange={manejarCambio} onSubmit={manejarEditar} onCancelar={cerrarModal} textoBoton="Guardar Cambios" asignaturas={asignaturas} periodos={periodos} docentes={docentes} /></Modal>
+    <Modal isOpen={modalAbierto === "eliminar"} onClose={cerrarModal} titulo="Eliminar Paralelo">
+      <EliminarParalelo paralelo={seleccionado} onConfirmar={manejarEliminar} onCancelar={cerrarModal} /></Modal>
     </div>
   );
 }

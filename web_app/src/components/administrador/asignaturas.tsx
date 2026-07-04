@@ -1,308 +1,83 @@
-import { useState } from "react";
+import { useState, useEffect, useCallback } from "react";
 import Modal from "../Modal";
 import FormularioAsignatura from "./academica/asignaturas/FormularioAsignatura";
 import EliminarAsignatura from "./academica/asignaturas/EliminarAsignatura";
+import { obtenerAsignaturas, crearAsignatura, actualizarAsignatura, eliminarAsignatura, obtenerCarreras } from "../../lib/api";
 
-
-const asignaturasIniciales = [
-  {
-    id: 1,
-    nombre: "Desarrollo de Aplicaciones Web",
-    codigo: "DAWA",
-    carrera: "Ingeniería en Software",
-    creditos: 4,
-    nivel: 7,
-    estado: "Activo",
-  },
-  {
-    id: 2,
-    nombre: "Bases de Datos Relacionales",
-    codigo: "BDR",
-    carrera: "Ingeniería en Software",
-    creditos: 3,
-    nivel: 4,
-    estado: "Activo",
-  },
-  {
-    id: 3,
-    nombre: "Calidad de Software",
-    codigo: "CAS",
-    carrera: "Ingeniería en Software",
-    creditos: 3,
-    nivel: 8,
-    estado: "Activo",
-  },
-  {
-    id: 4,
-    nombre: "Sistemas Operativos",
-    codigo: "SOP",
-    carrera: "Ingeniería en Sistemas",
-    creditos: 4,
-    nivel: 5,
-    estado: "Activo",
-  },
-  {
-    id: 5,
-    nombre: "Anatomía Humana",
-    codigo: "ANH",
-    carrera: "Medicina",
-    creditos: 5,
-    nivel: 1,
-    estado: "Inactivo",
-  },
-];
-
-const carrerasDisponibles = [
-  "Ingeniería en Software",
-  "Ingeniería en Sistemas",
-  "Ingeniería Industrial",
-  "Medicina",
-  "Biología",
-];
-
-const formVacio = {
-  nombre: "",
-  codigo: "",
-  carrera: "",
-  creditos: "",
-  nivel: "",
-  estado: "Activo",
-};
+const formVacio = { asi_codigo: "", asi_name: "", asi_nivel: "", asi_carrera_id: "" };
 
 export default function AsignaturasPage() {
-  const [asignaturas, setAsignaturas] = useState(asignaturasIniciales);
+  const [asignaturas, setAsignaturas] = useState([]);
+  const [carreras, setCarreras] = useState([]);
   const [busqueda, setBusqueda] = useState("");
   const [modalAbierto, setModalAbierto] = useState(null);
   const [seleccionado, setSeleccionado] = useState(null);
   const [formData, setFormData] = useState(formVacio);
+  const [cargando, setCargando] = useState(true);
+  const [error, setError] = useState("");
 
-  const asignaturasFiltradas = asignaturas.filter(
-    (a) =>
-      a.nombre.toLowerCase().includes(busqueda.toLowerCase()) ||
-      a.codigo.toLowerCase().includes(busqueda.toLowerCase()) ||
-      a.carrera.toLowerCase().includes(busqueda.toLowerCase()),
-  );
+  const cargar = useCallback(async () => {
+    setCargando(true); setError("");
+    try { const [a, c] = await Promise.all([obtenerAsignaturas(), obtenerCarreras()]); setAsignaturas(a); setCarreras(c); }
+    catch { setError("No se pudieron cargar las asignaturas."); } finally { setCargando(false); }
+  }, []);
+  useEffect(() => { cargar(); }, [cargar]);
 
-  const abrirCrear = () => {
-    setFormData(formVacio);
-    setModalAbierto("crear");
-  };
-  const abrirEditar = (a) => {
-    setSeleccionado(a);
-    setFormData({
-      nombre: a.nombre,
-      codigo: a.codigo,
-      carrera: a.carrera,
-      creditos: a.creditos,
-      nivel: a.nivel,
-      estado: a.estado,
-    });
-    setModalAbierto("editar");
-  };
-  const abrirEliminar = (a) => {
-    setSeleccionado(a);
-    setModalAbierto("eliminar");
-  };
-  const cerrarModal = () => {
-    setModalAbierto(null);
-    setSeleccionado(null);
-    setFormData(formVacio);
-  };
+  const nombreCarrera = (id) => carreras.find((c) => c.car_id === id)?.car_name || "-";
+  const filtradas = asignaturas.filter((a) =>
+    (a.asi_name || "").toLowerCase().includes(busqueda.toLowerCase()) ||
+    (a.asi_codigo || "").toLowerCase().includes(busqueda.toLowerCase()));
 
-  const manejarCambio = (e) => {
-    const { name, value } = e.target;
-    setFormData((prev) => ({ ...prev, [name]: value }));
-  };
+  const abrirCrear = () => { setFormData(formVacio); setError(""); setModalAbierto("crear"); };
+  const abrirEditar = (a) => { setSeleccionado(a); setFormData({ asi_codigo: a.asi_codigo, asi_name: a.asi_name, asi_nivel: a.asi_nivel, asi_carrera_id: a.asi_carrera_id }); setError(""); setModalAbierto("editar"); };
+  const abrirEliminar = (a) => { setSeleccionado(a); setModalAbierto("eliminar"); };
+  const cerrarModal = () => { setModalAbierto(null); setSeleccionado(null); setFormData(formVacio); };
+  const manejarCambio = (e) => { const { name, value } = e.target; setFormData((p) => ({ ...p, [name]: value })); };
 
-  const manejarCrear = (e) => {
-    e.preventDefault();
-    setAsignaturas((prev) => [...prev, { 
-      id: Date.now(), 
-      nombre: formData.nombre,
-      codigo: formData.codigo,
-      carrera: formData.carrera,
-      creditos: Number(formData.creditos),
-      nivel: Number(formData.nivel),
-      estado: formData.estado,
-    }]);
-    cerrarModal();
-  };
-
-  const manejarEditar = (e) => {
-    e.preventDefault();
-    setAsignaturas((prev) =>
-      prev.map((a) => (a.id === seleccionado.id ? { 
-        ...a, 
-        nombre: formData.nombre,
-        codigo: formData.codigo,
-        carrera: formData.carrera,
-        creditos: Number(formData.creditos),
-        nivel: Number(formData.nivel),
-        estado: formData.estado,
-      } : a)),
-    );
-    cerrarModal();
-  };
-
-  const manejarEliminar = () => {
-    setAsignaturas((prev) => prev.filter((a) => a.id !== seleccionado.id));
-    cerrarModal();
-  };
+  const manejarCrear = async (e) => { e.preventDefault();
+    const res = await crearAsignatura({ ...formData, asi_nivel: Number(formData.asi_nivel), asi_carrera_id: Number(formData.asi_carrera_id) });
+    if (res.result) { cerrarModal(); cargar(); } else setError(res.message || "No se pudo crear."); };
+  const manejarEditar = async (e) => { e.preventDefault();
+    const res = await actualizarAsignatura({ asi_id: seleccionado.asi_id, ...formData, asi_nivel: Number(formData.asi_nivel), asi_carrera_id: Number(formData.asi_carrera_id) });
+    if (res.result) { cerrarModal(); cargar(); } else setError(res.message || "No se pudo actualizar."); };
+  const manejarEliminar = async () => { const res = await eliminarAsignatura(seleccionado.asi_id);
+    if (res.result) { cerrarModal(); cargar(); } else setError(res.message || "No se pudo eliminar."); };
 
   return (
-    <div className="dashboard-layout">
-      <div className="dashboard-viewport">
-        <main className="main-content-body">
-          {/* Encabezado */}
-          <div className="asignaturas-header">
-            <div>
-              <h2 className="asignaturas-title">Asignaturas</h2>
-              <p className="asignaturas-subtitle">
-                Gestión de asignaturas registradas en el sistema.
-              </p>
-            </div>
-
-            <button onClick={abrirCrear} className="btn-nueva-asignatura">
-              <i className="bi bi-plus-lg"></i>
-              Nueva Asignatura
-            </button>
-          </div>
-
-          {/* Buscador */}
-          <div className="asignaturas-search-container">
-            <div className="asignaturas-search-box">
-              <i className="bi bi-search"></i>
-
-              <input
-                type="text"
-                placeholder="Buscar asignatura..."
-                value={busqueda}
-                onChange={(e) => setBusqueda(e.target.value)}
-                className="asignaturas-search-input"
-              />
-            </div>
-          </div>
-
-          {/* Tabla */}
-          <div className="asignaturas-table-container">
-            <table className="asignaturas-table">
-              <thead>
-                <tr className="asignaturas-table-header-row">
-                  {[
-                    "#",
-                    "Nombre",
-                    "Código",
-                    "Carrera",
-                    "Créditos",
-                    "Nivel",
-                    "Estado",
-                    "Acciones",
-                  ].map((h) => (
-                    <th key={h} className="asignaturas-table-header">
-                      {h}
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-
-              <tbody>
-                {asignaturasFiltradas.length > 0 ? (
-                  asignaturasFiltradas.map((a, i) => (
-                    <tr key={a.id} className="asignaturas-table-row">
-                      <td className="asignaturas-table-cell">{i + 1}</td>
-                      <td className="asignaturas-table-cell">{a.nombre}</td>
-                      <td className="asignaturas-table-cell">{a.codigo}</td>
-                      <td className="asignaturas-table-cell">{a.carrera}</td>
-                      <td className="asignaturas-table-cell">{a.creditos}</td>
-                      <td className="asignaturas-table-cell">{a.nivel}</td>
-
-                      <td className="asignaturas-table-cell">
-                        <span
-                          className={`estado-badge ${
-                            a.estado === "Activo"
-                              ? "estado-activo"
-                              : "estado-inactivo"
-                          }`}
-                        >
-                          {a.estado}
-                        </span>
-                      </td>
-
-                      <td className="asignaturas-table-cell">
-                        <div className="acciones-container">
-                          <button
-                            onClick={() => abrirEditar(a)}
-                            title="Editar"
-                            className="btn-accion btn-editar"
-                          >
-                            <i className="bi bi-pencil"></i>
-                          </button>
-
-                          <button
-                            onClick={() => abrirEliminar(a)}
-                            title="Eliminar"
-                            className="btn-accion btn-eliminar"
-                          >
-                            <i className="bi bi-trash"></i>
-                          </button>
-                        </div>
-                      </td>
-                    </tr>
-                  ))
-                ) : (
-                  <tr>
-                    <td colSpan={8} className="sin-registros">
-                      No se encontraron asignaturas.
-                    </td>
-                  </tr>
-                )}
-              </tbody>
-            </table>
-          </div>
-        </main>
+    <div className="dashboard-layout"><div className="dashboard-viewport"><main className="main-content-body">
+      <div className="facultades-header">
+        <div><h2 className="facultades-title">Asignaturas</h2><p className="facultades-subtitle">Gestión de asignaturas por carrera.</p></div>
+        <button onClick={abrirCrear} className="btn-nueva-facultad"><i className="bi bi-plus-lg"></i> Nueva Asignatura</button>
       </div>
-
-      <Modal
-        isOpen={modalAbierto === "crear"}
-        onClose={cerrarModal}
-        titulo="Nueva Asignatura"
-      >
-        <FormularioAsignatura
-          formData={formData}
-          onChange={manejarCambio}
-          onSubmit={manejarCrear}
-          onCancelar={cerrarModal}
-          textoBoton="Guardar"
-          carreras={carrerasDisponibles}
-        />
-      </Modal>
-
-      <Modal
-        isOpen={modalAbierto === "editar"}
-        onClose={cerrarModal}
-        titulo="Editar Asignatura"
-      >
-        <FormularioAsignatura
-          formData={formData}
-          onChange={manejarCambio}
-          onSubmit={manejarEditar}
-          onCancelar={cerrarModal}
-          textoBoton="Guardar Cambios"
-          carreras={carrerasDisponibles}
-        />
-      </Modal>
-
-      <Modal
-        isOpen={modalAbierto === "eliminar"}
-        onClose={cerrarModal}
-        titulo="Eliminar Asignatura"
-      >
-        <EliminarAsignatura
-          asignatura={seleccionado}
-          onConfirmar={manejarEliminar}
-          onCancelar={cerrarModal}
-        />
-      </Modal>
+      <div className="facultades-search-container"><div className="facultades-search-box"><i className="bi bi-search"></i>
+        <input type="text" className="facultades-search-input" placeholder="Buscar asignatura..." value={busqueda} onChange={(e) => setBusqueda(e.target.value)} /></div></div>
+      {error && <div className="facultades-empty" style={{ color: "#dc2626" }}>{error}</div>}
+      <div className="facultades-table-wrapper"><table className="facultades-table">
+        <thead><tr style={{ background: "#f1f5f9" }}>{["#", "Código", "Nombre", "Nivel", "Carrera", "Acciones"].map((h) => (
+          <th key={h} style={{ padding: "12px 16px", textAlign: "left", fontWeight: 600, color: "#475569", fontSize: "0.82rem", textTransform: "uppercase", letterSpacing: "0.5px" }}>{h}</th>))}</tr></thead>
+        <tbody>
+          {cargando ? (<tr><td colSpan={6} className="facultades-empty">Cargando...</td></tr>)
+          : filtradas.length > 0 ? (filtradas.map((a, i) => (
+            <tr key={a.asi_id} style={{ borderTop: "1px solid #f1f5f9" }}>
+              <td style={{ padding: "14px 16px", color: "#334155" }}>{i + 1}</td>
+              <td style={{ padding: "14px 16px", color: "#334155" }}>{a.asi_codigo}</td>
+              <td style={{ padding: "14px 16px", color: "#334155" }}>{a.asi_name}</td>
+              <td style={{ padding: "14px 16px", color: "#334155" }}>{a.asi_nivel}</td>
+              <td style={{ padding: "14px 16px", color: "#334155" }}>{a.car_name || nombreCarrera(a.asi_carrera_id)}</td>
+              <td style={{ padding: "14px 16px" }}><div className="acciones-container">
+                <button onClick={() => abrirEditar(a)} title="Editar" className="btn-icon btn-editar"><i className="bi bi-pencil"></i></button>
+                <button onClick={() => abrirEliminar(a)} title="Eliminar" className="btn-icon btn-eliminar"><i className="bi bi-trash"></i></button>
+              </div></td>
+            </tr>))) : (<tr><td colSpan={6} className="facultades-empty">No se encontraron asignaturas.</td></tr>)}
+        </tbody>
+      </table></div>
+    </main></div>
+    <Modal isOpen={modalAbierto === "crear"} onClose={cerrarModal} titulo="Nueva Asignatura">
+      <FormularioAsignatura formData={formData} onChange={manejarCambio} onSubmit={manejarCrear} onCancelar={cerrarModal} textoBoton="Guardar" carreras={carreras} /></Modal>
+    <Modal isOpen={modalAbierto === "editar"} onClose={cerrarModal} titulo="Editar Asignatura">
+      <FormularioAsignatura formData={formData} onChange={manejarCambio} onSubmit={manejarEditar} onCancelar={cerrarModal} textoBoton="Guardar Cambios" carreras={carreras} /></Modal>
+    <Modal isOpen={modalAbierto === "eliminar"} onClose={cerrarModal} titulo="Eliminar Asignatura">
+      <EliminarAsignatura asignatura={seleccionado} onConfirmar={manejarEliminar} onCancelar={cerrarModal} /></Modal>
     </div>
   );
 }
