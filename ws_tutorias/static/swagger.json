@@ -1,0 +1,962 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "description": "Documentación de Servicios Web de WS Tutorías - Sistema de Gestión de Tutorías Académicas",
+    "version": "1.0.0",
+    "title": "Documentación de WS Tutorías",
+    "termsOfService": "Leer wwww.ug.edu.com",
+    "contact": {
+      "email": "juan.cedenor@ug.edu.ec"
+    },
+    "license": {
+      "name": "Dawa UG",
+      "url": "none"
+    }
+  },
+  "tags": [
+    {
+      "name": "WS Tutorías",
+      "description": "WS Tutorías"
+    }
+  ],
+  "paths": {
+    "/tutoria/solicitud": {
+      "get": {
+        "tags": [
+          "WS Tutorías"
+        ],
+        "summary": "Listado de solicitudes de tutoría (TUT-R01)",
+        "description": "Listado de solicitudes de tutoría (TUT-R01)",
+        "operationId": "solicitudList",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "tokenapp",
+            "description": "Token JWT de autenticación",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "in": "query",
+            "name": "tut_id",
+            "description": "Id de tutoría",
+            "required": false,
+            "type": "integer"
+          },
+          {
+            "in": "query",
+            "name": "estudiante_id",
+            "description": "Filtrar por estudiante",
+            "required": false,
+            "type": "integer"
+          },
+          {
+            "in": "query",
+            "name": "docente_id",
+            "description": "Filtrar por docente",
+            "required": false,
+            "type": "integer"
+          },
+          {
+            "in": "query",
+            "name": "estado",
+            "description": "Filtrar por estado",
+            "required": false,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operación exitosa",
+            "schema": {
+              "$ref": "#/definitions/Response"
+            }
+          },
+          "500": {
+            "description": "Error",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "400": {
+            "description": "Not Found",
+            "schema": {
+              "$ref": "#/definitions/NotFound"
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "WS Tutorías"
+        ],
+        "summary": "Registro de solicitud de tutoría (TUT-R01)",
+        "description": "Registro de solicitud de tutoría (TUT-R01)",
+        "operationId": "solicitudInsert",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "tokenapp",
+            "description": "Token JWT de autenticación",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "in": "body",
+            "name": "body",
+            "description": "",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/solicitudDef"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operación exitosa",
+            "schema": {
+              "$ref": "#/definitions/Response"
+            }
+          },
+          "500": {
+            "description": "Error",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "400": {
+            "description": "Not Found",
+            "schema": {
+              "$ref": "#/definitions/NotFound"
+            }
+          }
+        }
+      }
+    },
+    "/tutoria/disponibilidad": {
+      "get": {
+        "tags": [
+          "WS Tutorías"
+        ],
+        "summary": "Validación de disponibilidad docente (TUT-R02)",
+        "description": "Validación de disponibilidad docente (TUT-R02)",
+        "operationId": "disponibilidadGet",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "tokenapp",
+            "description": "Token JWT de autenticación",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "in": "query",
+            "name": "docente_id",
+            "description": "Id del docente (omitir para listar horarios)",
+            "required": false,
+            "type": "integer"
+          },
+          {
+            "in": "query",
+            "name": "fecha",
+            "description": "Fecha YYYY-MM-DD",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "in": "query",
+            "name": "hora_inicio",
+            "description": "Hora HH:MM",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "in": "query",
+            "name": "hora_fin",
+            "description": "Hora HH:MM",
+            "required": false,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operación exitosa",
+            "schema": {
+              "$ref": "#/definitions/Response"
+            }
+          },
+          "500": {
+            "description": "Error",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "400": {
+            "description": "Not Found",
+            "schema": {
+              "$ref": "#/definitions/NotFound"
+            }
+          }
+        }
+      }
+    },
+    "/tutoria/asignar": {
+      "post": {
+        "tags": [
+          "WS Tutorías"
+        ],
+        "summary": "Asignación de tutoría a docente (TUT-R03)",
+        "description": "Asignación de tutoría a docente (TUT-R03)",
+        "operationId": "asignarPost",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "tokenapp",
+            "description": "Token JWT de autenticación",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "in": "body",
+            "name": "body",
+            "description": "",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/asignarDef"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operación exitosa",
+            "schema": {
+              "$ref": "#/definitions/Response"
+            }
+          },
+          "500": {
+            "description": "Error",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "400": {
+            "description": "Not Found",
+            "schema": {
+              "$ref": "#/definitions/NotFound"
+            }
+          }
+        }
+      }
+    },
+    "/tutoria/estado": {
+      "patch": {
+        "tags": [
+          "WS Tutorías"
+        ],
+        "summary": "Confirmación, cancelación y cambio de estado (TUT-R04/R07)",
+        "description": "Confirmación, cancelación y cambio de estado (TUT-R04/R07)",
+        "operationId": "estadoPatch",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "tokenapp",
+            "description": "Token JWT de autenticación",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "in": "body",
+            "name": "body",
+            "description": "",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/estadoDef"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operación exitosa",
+            "schema": {
+              "$ref": "#/definitions/Response"
+            }
+          },
+          "500": {
+            "description": "Error",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "400": {
+            "description": "Not Found",
+            "schema": {
+              "$ref": "#/definitions/NotFound"
+            }
+          }
+        }
+      }
+    },
+    "/tutoria/asistencia": {
+      "post": {
+        "tags": [
+          "WS Tutorías"
+        ],
+        "summary": "Registro de asistencia del estudiante (TUT-R05)",
+        "description": "Registro de asistencia del estudiante (TUT-R05)",
+        "operationId": "asistenciaPost",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "tokenapp",
+            "description": "Token JWT de autenticación",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "in": "body",
+            "name": "body",
+            "description": "",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/asistenciaDef"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operación exitosa",
+            "schema": {
+              "$ref": "#/definitions/Response"
+            }
+          },
+          "500": {
+            "description": "Error",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "400": {
+            "description": "Not Found",
+            "schema": {
+              "$ref": "#/definitions/NotFound"
+            }
+          }
+        }
+      }
+    },
+    "/tutoria/bitacora": {
+      "get": {
+        "tags": [
+          "WS Tutorías"
+        ],
+        "summary": "Consulta de bitácora por tutoría (TUT-R06)",
+        "description": "Consulta de bitácora por tutoría (TUT-R06)",
+        "operationId": "bitacoraList",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "tokenapp",
+            "description": "Token JWT de autenticación",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "in": "query",
+            "name": "tutoria_id",
+            "description": "Id de la tutoría",
+            "required": false,
+            "type": "integer"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operación exitosa",
+            "schema": {
+              "$ref": "#/definitions/Response"
+            }
+          },
+          "500": {
+            "description": "Error",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "400": {
+            "description": "Not Found",
+            "schema": {
+              "$ref": "#/definitions/NotFound"
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "WS Tutorías"
+        ],
+        "summary": "Registro de bitácora de atención (TUT-R06)",
+        "description": "Registro de bitácora de atención (TUT-R06)",
+        "operationId": "bitacoraInsert",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "tokenapp",
+            "description": "Token JWT de autenticación",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "in": "body",
+            "name": "body",
+            "description": "",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/bitacoraDef"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operación exitosa",
+            "schema": {
+              "$ref": "#/definitions/Response"
+            }
+          },
+          "500": {
+            "description": "Error",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "400": {
+            "description": "Not Found",
+            "schema": {
+              "$ref": "#/definitions/NotFound"
+            }
+          }
+        }
+      }
+    },
+    "/tutoria/seguimiento": {
+      "get": {
+        "tags": [
+          "WS Tutorías"
+        ],
+        "summary": "Listado de seguimientos (TUT-R08)",
+        "description": "Listado de seguimientos (TUT-R08)",
+        "operationId": "seguimientoList",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "tokenapp",
+            "description": "Token JWT de autenticación",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "in": "query",
+            "name": "seg_id",
+            "description": "Id de seguimiento",
+            "required": false,
+            "type": "integer"
+          },
+          {
+            "in": "query",
+            "name": "estado",
+            "description": "ABIERTO | EN_PROCESO | CERRADO",
+            "required": false,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operación exitosa",
+            "schema": {
+              "$ref": "#/definitions/Response"
+            }
+          },
+          "500": {
+            "description": "Error",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "400": {
+            "description": "Not Found",
+            "schema": {
+              "$ref": "#/definitions/NotFound"
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "WS Tutorías"
+        ],
+        "summary": "Registro de seguimiento de caso (TUT-R08)",
+        "description": "Registro de seguimiento de caso (TUT-R08)",
+        "operationId": "seguimientoInsert",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "tokenapp",
+            "description": "Token JWT de autenticación",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "in": "body",
+            "name": "body",
+            "description": "",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/seguimientoDef"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operación exitosa",
+            "schema": {
+              "$ref": "#/definitions/Response"
+            }
+          },
+          "500": {
+            "description": "Error",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "400": {
+            "description": "Not Found",
+            "schema": {
+              "$ref": "#/definitions/NotFound"
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "WS Tutorías"
+        ],
+        "summary": "Actualización de seguimiento (TUT-R08)",
+        "description": "Actualización de seguimiento (TUT-R08)",
+        "operationId": "seguimientoUpdate",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "tokenapp",
+            "description": "Token JWT de autenticación",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "in": "body",
+            "name": "body",
+            "description": "",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/seguimientoUpdateDef"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operación exitosa",
+            "schema": {
+              "$ref": "#/definitions/Response"
+            }
+          },
+          "500": {
+            "description": "Error",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "400": {
+            "description": "Not Found",
+            "schema": {
+              "$ref": "#/definitions/NotFound"
+            }
+          }
+        }
+      }
+    },
+    "/tutoria/reporte": {
+      "get": {
+        "tags": [
+          "WS Tutorías"
+        ],
+        "summary": "Reportes de tutorías (TUT-R09/R10/R11)",
+        "description": "Reportes de tutorías (TUT-R09/R10/R11)",
+        "operationId": "reporteTutGet",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "tokenapp",
+            "description": "Token JWT de autenticación",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "in": "query",
+            "name": "tipo",
+            "description": "docente | estudiantes | temas",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "in": "query",
+            "name": "docente_id",
+            "description": "Id del docente (para tipo=docente)",
+            "required": false,
+            "type": "integer"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operación exitosa",
+            "schema": {
+              "$ref": "#/definitions/Response"
+            }
+          },
+          "500": {
+            "description": "Error",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "400": {
+            "description": "Not Found",
+            "schema": {
+              "$ref": "#/definitions/NotFound"
+            }
+          }
+        }
+      }
+    },
+    "/tutoria/notificacion": {
+      "get": {
+        "tags": [
+          "WS Tutorías"
+        ],
+        "summary": "Listado de notificaciones por usuario (TUT-R12)",
+        "description": "Listado de notificaciones por usuario (TUT-R12)",
+        "operationId": "notificacionList",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "tokenapp",
+            "description": "Token JWT de autenticación",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "in": "query",
+            "name": "user_id",
+            "description": "Id del usuario",
+            "required": true,
+            "type": "integer"
+          },
+          {
+            "in": "query",
+            "name": "solo_no_leidas",
+            "description": "true | false",
+            "required": false,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operación exitosa",
+            "schema": {
+              "$ref": "#/definitions/Response"
+            }
+          },
+          "500": {
+            "description": "Error",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "400": {
+            "description": "Not Found",
+            "schema": {
+              "$ref": "#/definitions/NotFound"
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "WS Tutorías"
+        ],
+        "summary": "Marcar notificación como leída (TUT-R12)",
+        "description": "Marcar notificación como leída (TUT-R12)",
+        "operationId": "notificacionPatch",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "tokenapp",
+            "description": "Token JWT de autenticación",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "in": "body",
+            "name": "body",
+            "description": "",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/notificacionDef"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operación exitosa",
+            "schema": {
+              "$ref": "#/definitions/Response"
+            }
+          },
+          "500": {
+            "description": "Error",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "400": {
+            "description": "Not Found",
+            "schema": {
+              "$ref": "#/definitions/NotFound"
+            }
+          }
+        }
+      }
+    }
+  },
+  "definitions": {
+    "solicitudDef": {
+      "type": "object",
+      "properties": {
+        "tut_estudiante_id": {
+          "type": "integer"
+        },
+        "tut_asignatura_id": {
+          "type": "integer"
+        },
+        "tut_tema": {
+          "type": "string"
+        },
+        "tut_descripcion": {
+          "type": "string"
+        },
+        "tut_fecha": {
+          "type": "string"
+        },
+        "tut_hora_inicio": {
+          "type": "string"
+        },
+        "tut_hora_fin": {
+          "type": "string"
+        },
+        "tut_modalidad": {
+          "type": "string"
+        },
+        "usuario": {
+          "type": "string"
+        }
+      }
+    },
+    "asignarDef": {
+      "type": "object",
+      "properties": {
+        "tut_id": {
+          "type": "integer"
+        },
+        "tut_docente_id": {
+          "type": "integer"
+        },
+        "usuario": {
+          "type": "string"
+        }
+      }
+    },
+    "estadoDef": {
+      "type": "object",
+      "properties": {
+        "tut_id": {
+          "type": "integer"
+        },
+        "tut_estado": {
+          "type": "string"
+        },
+        "usuario": {
+          "type": "string"
+        }
+      }
+    },
+    "asistenciaDef": {
+      "type": "object",
+      "properties": {
+        "tut_id": {
+          "type": "integer"
+        },
+        "asistio": {
+          "type": "boolean"
+        },
+        "usuario": {
+          "type": "string"
+        }
+      }
+    },
+    "bitacoraDef": {
+      "type": "object",
+      "properties": {
+        "bit_tutoria_id": {
+          "type": "integer"
+        },
+        "bit_observaciones": {
+          "type": "string"
+        },
+        "bit_recomendaciones": {
+          "type": "string"
+        },
+        "bit_requiere_seguimiento": {
+          "type": "boolean"
+        },
+        "usuario": {
+          "type": "string"
+        }
+      }
+    },
+    "seguimientoDef": {
+      "type": "object",
+      "properties": {
+        "seg_tutoria_id": {
+          "type": "integer"
+        },
+        "seg_estudiante_id": {
+          "type": "integer"
+        },
+        "seg_motivo": {
+          "type": "string"
+        },
+        "seg_acciones": {
+          "type": "string"
+        },
+        "usuario": {
+          "type": "string"
+        }
+      }
+    },
+    "seguimientoUpdateDef": {
+      "type": "object",
+      "properties": {
+        "seg_id": {
+          "type": "integer"
+        },
+        "seg_acciones": {
+          "type": "string"
+        },
+        "seg_estado": {
+          "type": "string"
+        },
+        "usuario": {
+          "type": "string"
+        }
+      }
+    },
+    "notificacionDef": {
+      "type": "object",
+      "properties": {
+        "not_id": {
+          "type": "integer"
+        },
+        "usuario": {
+          "type": "string"
+        }
+      }
+    },
+    "Response": {
+      "type": "object",
+      "properties": {
+        "result": {
+          "type": "boolean"
+        },
+        "message": {
+          "type": "string"
+        },
+        "data": {
+          "type": "object"
+        }
+      }
+    },
+    "ErrorResponse": {
+      "type": "object",
+      "properties": {
+        "result": {
+          "type": "boolean"
+        },
+        "message": {
+          "type": "string"
+        },
+        "error": {
+          "type": "string"
+        }
+      }
+    },
+    "NotFound": {
+      "type": "object",
+      "properties": {
+        "result": {
+          "type": "boolean"
+        },
+        "message": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}
