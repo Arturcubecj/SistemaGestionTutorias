@@ -1,0 +1,266 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "ws_seguridad - Sistema de Gestion de Tutorias Academicas",
+    "description": "Microservicio de Seguridad: login, usuarios, roles, permisos y auditoria.",
+    "version": "1.0.0"
+  },
+  "basePath": "/",
+  "schemes": ["http"],
+  "consumes": ["application/json"],
+  "produces": ["application/json"],
+  "paths": {
+    "/security/login": {
+      "post": {
+        "tags": ["Autenticacion"],
+        "summary": "SEG-R04: Login de usuario con JWT",
+        "parameters": [
+          { "in": "body", "name": "body", "required": true, "schema": { "$ref": "#/definitions/LoginDef" } }
+        ],
+        "responses": {
+          "200": { "description": "Login exitoso, devuelve token JWT" },
+          "401": { "description": "Credenciales no validas" }
+        }
+      }
+    },
+    "/security/logout": {
+      "post": {
+        "tags": ["Autenticacion"],
+        "summary": "SEG-R07: Cierre de sesion y revocacion de token",
+        "parameters": [
+          { "in": "header", "name": "tokenapp", "type": "string", "required": true }
+        ],
+        "responses": {
+          "200": { "description": "Sesion finalizada" },
+          "401": { "description": "Token invalido, ausente o ya revocado" }
+        }
+      }
+    },
+    "/security/password/change": {
+      "post": {
+        "tags": ["Contrasena"],
+        "summary": "SEG-R05: Cambio de contrasena (usuario autenticado)",
+        "parameters": [
+          { "in": "header", "name": "tokenapp", "type": "string", "required": true },
+          { "in": "body", "name": "body", "required": true, "schema": { "$ref": "#/definitions/PasswordChangeDef" } }
+        ],
+        "responses": {
+          "200": { "description": "Contrasena actualizada" },
+          "401": { "description": "Token invalido o contrasena actual incorrecta" }
+        }
+      }
+    },
+    "/security/password/recover": {
+      "post": {
+        "tags": ["Contrasena"],
+        "summary": "SEG-R05: Recuperacion de contrasena",
+        "parameters": [
+          { "in": "body", "name": "body", "required": true, "schema": { "$ref": "#/definitions/PasswordRecoverDef" } }
+        ],
+        "responses": {
+          "200": { "description": "Contrasena temporal asignada" },
+          "404": { "description": "Usuario o correo no encontrado" }
+        }
+      }
+    },
+    "/security/user": {
+      "get": {
+        "tags": ["Usuarios"], "summary": "SEG-R01: Listar usuarios",
+        "parameters": [{ "in": "header", "name": "tokenapp", "type": "string", "required": true }],
+        "responses": { "200": { "description": "Lista de usuarios" } }
+      },
+      "post": {
+        "tags": ["Usuarios"], "summary": "SEG-R01: Crear usuario",
+        "parameters": [
+          { "in": "header", "name": "tokenapp", "type": "string", "required": true },
+          { "in": "body", "name": "body", "required": true, "schema": { "$ref": "#/definitions/UserDef" } }
+        ],
+        "responses": { "201": { "description": "Usuario creado" } }
+      },
+      "put": {
+        "tags": ["Usuarios"], "summary": "SEG-R01: Actualizar usuario",
+        "parameters": [
+          { "in": "header", "name": "tokenapp", "type": "string", "required": true },
+          { "in": "body", "name": "body", "required": true, "schema": { "$ref": "#/definitions/UserUpdateDef" } }
+        ],
+        "responses": { "200": { "description": "Usuario actualizado" } }
+      },
+      "delete": {
+        "tags": ["Usuarios"], "summary": "SEG-R01: Eliminar (logicamente) un usuario",
+        "parameters": [
+          { "in": "header", "name": "tokenapp", "type": "string", "required": true },
+          { "in": "body", "name": "body", "required": true, "schema": { "$ref": "#/definitions/UserDeleteDef" } }
+        ],
+        "responses": { "200": { "description": "Usuario desactivado" } }
+      }
+    },
+    "/security/rol": {
+      "get": {
+        "tags": ["Roles"], "summary": "SEG-R02: Listar roles",
+        "parameters": [{ "in": "header", "name": "tokenapp", "type": "string", "required": true }],
+        "responses": { "200": { "description": "Lista de roles" } }
+      },
+      "post": {
+        "tags": ["Roles"], "summary": "SEG-R02: Crear rol",
+        "parameters": [
+          { "in": "header", "name": "tokenapp", "type": "string", "required": true },
+          { "in": "body", "name": "body", "required": true, "schema": { "$ref": "#/definitions/RolDef" } }
+        ],
+        "responses": { "201": { "description": "Rol creado" } }
+      },
+      "put": {
+        "tags": ["Roles"], "summary": "SEG-R02: Actualizar rol",
+        "parameters": [
+          { "in": "header", "name": "tokenapp", "type": "string", "required": true },
+          { "in": "body", "name": "body", "required": true, "schema": { "$ref": "#/definitions/RolUpdateDef" } }
+        ],
+        "responses": { "200": { "description": "Rol actualizado" } }
+      },
+      "delete": {
+        "tags": ["Roles"], "summary": "SEG-R02: Eliminar (logicamente) un rol",
+        "parameters": [
+          { "in": "header", "name": "tokenapp", "type": "string", "required": true },
+          { "in": "body", "name": "body", "required": true, "schema": { "$ref": "#/definitions/RolDeleteDef" } }
+        ],
+        "responses": { "200": { "description": "Rol desactivado" } }
+      }
+    },
+    "/security/user-rol": {
+      "get": {
+        "tags": ["Usuario-Rol"], "summary": "SEG-R03: Listar asignaciones de rol",
+        "parameters": [{ "in": "header", "name": "tokenapp", "type": "string", "required": true }],
+        "responses": { "200": { "description": "Lista de asignaciones" } }
+      },
+      "post": {
+        "tags": ["Usuario-Rol"], "summary": "SEG-R03: Asignar un rol a un usuario",
+        "parameters": [
+          { "in": "header", "name": "tokenapp", "type": "string", "required": true },
+          { "in": "body", "name": "body", "required": true, "schema": { "$ref": "#/definitions/UserRolDef" } }
+        ],
+        "responses": { "201": { "description": "Rol asignado" } }
+      },
+      "delete": {
+        "tags": ["Usuario-Rol"], "summary": "SEG-R03: Quitar un rol a un usuario",
+        "parameters": [
+          { "in": "header", "name": "tokenapp", "type": "string", "required": true },
+          { "in": "body", "name": "body", "required": true, "schema": { "$ref": "#/definitions/UserRolDeleteDef" } }
+        ],
+        "responses": { "200": { "description": "Asignacion eliminada" } }
+      }
+    },
+    "/security/permiso": {
+      "get": {
+        "tags": ["Permisos"], "summary": "SEG-R06: Listar permisos",
+        "parameters": [{ "in": "header", "name": "tokenapp", "type": "string", "required": true }],
+        "responses": { "200": { "description": "Lista de permisos" } }
+      },
+      "post": {
+        "tags": ["Permisos"], "summary": "SEG-R06: Crear permiso",
+        "parameters": [
+          { "in": "header", "name": "tokenapp", "type": "string", "required": true },
+          { "in": "body", "name": "body", "required": true, "schema": { "$ref": "#/definitions/PermisoDef" } }
+        ],
+        "responses": { "201": { "description": "Permiso creado" } }
+      },
+      "put": {
+        "tags": ["Permisos"], "summary": "SEG-R06: Actualizar permiso",
+        "parameters": [
+          { "in": "header", "name": "tokenapp", "type": "string", "required": true },
+          { "in": "body", "name": "body", "required": true, "schema": { "$ref": "#/definitions/PermisoUpdateDef" } }
+        ],
+        "responses": { "200": { "description": "Permiso actualizado" } }
+      },
+      "delete": {
+        "tags": ["Permisos"], "summary": "SEG-R06: Eliminar (logicamente) un permiso",
+        "parameters": [
+          { "in": "header", "name": "tokenapp", "type": "string", "required": true },
+          { "in": "body", "name": "body", "required": true, "schema": { "$ref": "#/definitions/PermisoDeleteDef" } }
+        ],
+        "responses": { "200": { "description": "Permiso desactivado" } }
+      }
+    },
+    "/security/rol-permiso": {
+      "get": {
+        "tags": ["Rol-Permiso"], "summary": "SEG-R06: Listar permisos asignados a roles",
+        "parameters": [{ "in": "header", "name": "tokenapp", "type": "string", "required": true }],
+        "responses": { "200": { "description": "Lista de asignaciones" } }
+      },
+      "post": {
+        "tags": ["Rol-Permiso"], "summary": "SEG-R06: Asignar un permiso a un rol",
+        "parameters": [
+          { "in": "header", "name": "tokenapp", "type": "string", "required": true },
+          { "in": "body", "name": "body", "required": true, "schema": { "$ref": "#/definitions/RolPermisoDef" } }
+        ],
+        "responses": { "201": { "description": "Permiso asignado al rol" } }
+      },
+      "delete": {
+        "tags": ["Rol-Permiso"], "summary": "SEG-R06: Quitar un permiso a un rol",
+        "parameters": [
+          { "in": "header", "name": "tokenapp", "type": "string", "required": true },
+          { "in": "body", "name": "body", "required": true, "schema": { "$ref": "#/definitions/RolPermisoDeleteDef" } }
+        ],
+        "responses": { "200": { "description": "Asignacion eliminada" } }
+      }
+    },
+    "/security/auditoria": {
+      "get": {
+        "tags": ["Auditoria"], "summary": "SEG-R08: Consultar auditoria de accesos",
+        "parameters": [{ "in": "header", "name": "tokenapp", "type": "string", "required": true }],
+        "responses": { "200": { "description": "Lista de registros de auditoria" } }
+      }
+    }
+  },
+  "definitions": {
+    "LoginDef": { "type": "object", "properties": {
+      "login_user": { "type": "string", "example": "admin" },
+      "login_password": { "type": "string", "example": "admin123" }
+    }},
+    "PasswordChangeDef": { "type": "object", "properties": {
+      "usr_login": { "type": "string" }, "password_actual": { "type": "string" }, "password_nueva": { "type": "string" }
+    }},
+    "PasswordRecoverDef": { "type": "object", "properties": {
+      "usr_login": { "type": "string" }, "usr_mail": { "type": "string" }, "password_temporal": { "type": "string" }
+    }},
+    "UserDef": { "type": "object", "properties": {
+      "usr_login": { "type": "string" }, "usr_name": { "type": "string" }, "usr_mail": { "type": "string" },
+      "usr_password": { "type": "string" }, "usr_created_by": { "type": "string" }
+    }},
+    "UserUpdateDef": { "type": "object", "properties": {
+      "usr_id": { "type": "integer" }, "usr_login": { "type": "string" }, "usr_name": { "type": "string" },
+      "usr_mail": { "type": "string" }, "usr_password": { "type": "string" }, "usr_modified_by": { "type": "string" }
+    }},
+    "UserDeleteDef": { "type": "object", "properties": {
+      "usr_id": { "type": "integer" }, "usr_deleted_by": { "type": "string" }
+    }},
+    "RolDef": { "type": "object", "properties": {
+      "rol_name": { "type": "string" }, "rol_description": { "type": "string" }, "rol_created_by": { "type": "string" }
+    }},
+    "RolUpdateDef": { "type": "object", "properties": {
+      "rol_id": { "type": "integer" }, "rol_name": { "type": "string" }, "rol_description": { "type": "string" }, "rol_modified_by": { "type": "string" }
+    }},
+    "RolDeleteDef": { "type": "object", "properties": {
+      "rol_id": { "type": "integer" }, "rol_deleted_by": { "type": "string" }
+    }},
+    "UserRolDef": { "type": "object", "properties": {
+      "uro_user_id": { "type": "integer" }, "uro_rol_id": { "type": "integer" }, "uro_created_by": { "type": "string" }
+    }},
+    "UserRolDeleteDef": { "type": "object", "properties": {
+      "uro_id": { "type": "integer" }, "uro_deleted_by": { "type": "string" }
+    }},
+    "PermisoDef": { "type": "object", "properties": {
+      "per_name": { "type": "string" }, "per_description": { "type": "string" }, "per_modulo": { "type": "string" }, "per_created_by": { "type": "string" }
+    }},
+    "PermisoUpdateDef": { "type": "object", "properties": {
+      "per_id": { "type": "integer" }, "per_name": { "type": "string" }, "per_description": { "type": "string" }, "per_modulo": { "type": "string" }, "per_modified_by": { "type": "string" }
+    }},
+    "PermisoDeleteDef": { "type": "object", "properties": {
+      "per_id": { "type": "integer" }, "per_deleted_by": { "type": "string" }
+    }},
+    "RolPermisoDef": { "type": "object", "properties": {
+      "rpe_rol_id": { "type": "integer" }, "rpe_permiso_id": { "type": "integer" }, "rpe_created_by": { "type": "string" }
+    }},
+    "RolPermisoDeleteDef": { "type": "object", "properties": {
+      "rpe_id": { "type": "integer" }, "rpe_deleted_by": { "type": "string" }
+    }}
+  }
+}

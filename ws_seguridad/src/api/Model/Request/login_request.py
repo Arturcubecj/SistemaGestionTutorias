@@ -1,5 +1,5 @@
 from marshmallow import Schema, fields
 
-class LoginRequestSchema(Schema):
+class LoginRequest(Schema):
     login_user = fields.Str(required=True)
     login_password = fields.Str(required=True)

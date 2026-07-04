@@ -1,5 +1,6 @@
 import { useRouter } from 'next/router';
 import { useEffect, useState } from 'react';
+import { logout } from '../lib/api';
 
 export default function Header() {
   const router = useRouter();
@@ -13,8 +14,9 @@ export default function Header() {
   }, []);
 
 
-  const salir = (): void => {
-    localStorage.clear();
+  const salir = async (): Promise<void> => {
+    // Revoca el token en ws_seguridad y limpia la sesión local
+    await logout();
     router.replace('/login');
   };
 
