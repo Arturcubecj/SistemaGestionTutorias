@@ -3,6 +3,10 @@ from marshmallow import Schema, fields
 class SolicitudTutoriaRequest(Schema):
     tut_estudiante_id = fields.Integer(required=True)
     tut_asignatura_id = fields.Integer(required=True)
+    # Reserva de un horario de tutoria publicado por el docente:
+    # al enviarlo, ese horario queda ocupado y el docente queda asignado.
+    tut_horario_id = fields.Integer(required=False, allow_none=True)
+    tut_docente_id = fields.Integer(required=False, allow_none=True)
     tut_tema = fields.String(required=True)
     tut_descripcion = fields.String(required=False, allow_none=True)
     tut_fecha = fields.String(required=True)

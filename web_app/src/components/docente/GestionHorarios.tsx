@@ -1,30 +1,37 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import Modal from '../Modal';
+import {
+  getPerfil, obtenerMateriasDocente, obtenerHorarios, crearHorario, eliminarHorario,
+} from '../../lib/api';
 
 export default function GestionHorarios() {
 
-  // lista de materias quemadas 
-  const materiasDocente = [
-    "Aseguramiento de la Calidad de Software",
-    "Desarrollo Web Full Stack",
-    "Bases de Datos Relacionales",
-    "Física I",
-    "Cálculo II"
-  ];
-
-  const [horarios, setHorarios] = useState<{ materia: string; fecha: string; inicio: string; fin: string }[]>([]);
+  // Materias reales: las que el coordinador asignó al docente (paralelos)
+  const [materiasDocente, setMateriasDocente] = useState<any[]>([]);
+  const [horarios, setHorarios] = useState<any[]>([]);
   const [materia, setMateria] = useState('');
   const [fecha, setFecha] = useState('');
   const [horaInicio, setHoraInicio] = useState('');
   const [horaFin, setHoraFin] = useState('');
   const [isModalOpen, setIsModalOpen] = useState(false);
 
-  useEffect(() => {
-    const horariosGuardados = localStorage.getItem('horarios_docente');
-    if (horariosGuardados) setHorarios(JSON.parse(horariosGuardados));
-  }, []);
+  const perfil = typeof window !== 'undefined' ? getPerfil() : null;
+  const docenteId = perfil?.doc_id || null;
 
-  const agregarHorario = () => {
+  const cargar = useCallback(async () => {
+    if (!docenteId) return;
+    const [mats, hors] = await Promise.all([
+      obtenerMateriasDocente(docenteId),
+      obtenerHorarios({ docenteId }),
+    ]);
+    setMateriasDocente(mats);
+    // Solo los horarios de tutoría (con fecha y materia)
+    setHorarios(hors.filter((h: any) => h.hor_fecha && h.hor_asignatura_id));
+  }, [docenteId]);
+
+  useEffect(() => { cargar(); }, [cargar]);
+
+  const agregarHorario = async () => {
     if (!materia || !fecha || !horaInicio || !horaFin) {
       alert("Por favor, completa todos los campos.");
       return;
@@ -38,20 +45,32 @@ export default function GestionHorarios() {
       return;
     }
 
-    const nuevoHorario = { materia, fecha, inicio: horaInicio, fin: horaFin };
-    const nuevaLista = [...horarios, nuevoHorario];
-    
-    setHorarios(nuevaLista);
-    localStorage.setItem('horarios_docente', JSON.stringify(nuevaLista));
-    
-    setMateria(''); setFecha(''); setHoraInicio(''); setHoraFin('');
-    setIsModalOpen(false);
+    const res = await crearHorario({
+      hor_docente_id: docenteId,
+      hor_asignatura_id: Number(materia),
+      hor_fecha: fecha,
+      hor_hora_inicio: horaInicio,
+      hor_hora_fin: horaFin,
+      hor_modalidad: 'PRESENCIAL',
+    });
+
+    if (res.result) {
+      setMateria(''); setFecha(''); setHoraInicio(''); setHoraFin('');
+      setIsModalOpen(false);
+      cargar();
+    } else {
+      alert(res.message || 'No se pudo guardar el horario.');
+    }
   };
 
-  const eliminarHorario = (index: number) => {
-    const nuevaLista = horarios.filter((_, i) => i !== index);
-    setHorarios(nuevaLista);
-    localStorage.setItem('horarios_docente', JSON.stringify(nuevaLista));
+  const quitarHorario = async (h: any) => {
+    if (h.hor_ocupado) {
+      alert("Este horario ya fue reservado por un estudiante, no se puede eliminar.");
+      return;
+    }
+    const res = await eliminarHorario(h.hor_id);
+    if (res.result) cargar();
+    else alert(res.message || 'No se pudo eliminar el horario.');
   };
 
   return (
@@ -64,12 +83,13 @@ export default function GestionHorarios() {
       <div className="horarios-lista">
         {horarios.length > 0 ? (
           <ul>
-            {horarios.map((h, index) => (
-              <li key={index} className="horario-item">
+            {horarios.map((h) => (
+              <li key={h.hor_id} className="horario-item">
                 <span className="horario-texto">
-                  <strong>{h.materia}</strong> - {h.fecha} | {h.inicio} a {h.fin}
+                  <strong>{h.asi_name}</strong> - {h.hor_fecha} | {h.hor_hora_inicio} a {h.hor_hora_fin}
+                  {h.hor_ocupado ? ' — RESERVADO' : ''}
                 </span>
-                <button className="btn-eliminar-horario" onClick={() => eliminarHorario(index)}>
+                <button className="btn-eliminar-horario" onClick={() => quitarHorario(h)}>
                   <i className="bi bi-trash"></i>
                 </button>
               </li>
@@ -86,12 +106,16 @@ export default function GestionHorarios() {
             <label>Seleccionar Materia:</label>
             <select className="horarios-input" value={materia} onChange={(e) => setMateria(e.target.value)}>
               <option value="">Selecciona una materia</option>
-              {materiasDocente.map((mat, idx) => (
-                <option key={idx} value={mat}>{mat}</option>
-              ))}
+              {materiasDocente.length > 0 ? (
+                materiasDocente.map((mat) => (
+                  <option key={mat.asi_id} value={mat.asi_id}>{mat.asi_name}</option>
+                ))
+              ) : (
+                <option disabled>El coordinador aún no te asigna materias</option>
+              )}
             </select>
           </div>
-          
+
           <div className="campo-grupo">
             <label>Fecha:</label>
             <input type="date" className="horarios-input" value={fecha} onChange={(e) => setFecha(e.target.value)} />

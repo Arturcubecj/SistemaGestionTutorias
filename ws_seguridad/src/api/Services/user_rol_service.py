@@ -13,10 +13,10 @@ class UserRolService(Resource):
     def get():
         try:
             user_id = request.args.get('uro_user_id')
-            if not user_id:
-                return response_error("Debe enviar el parámetro uro_user_id")
-
-            resultado = UserRolComponent.getRolesByUser(int(user_id))
+            if user_id:
+                resultado = UserRolComponent.getRolesByUser(int(user_id))
+            else:  # Sin parámetro: todas las asignaciones (módulo Usuarios del admin)
+                resultado = UserRolComponent.getAllUserRol()
             if resultado['result']:
                 return response_success(resultado['data'])
             else:

@@ -6,6 +6,34 @@ class UserRolComponent:
 
     # SEG-R03: Asignación de roles a usuarios
     @staticmethod
+    def getAllUserRol():
+        result = False
+        data = None
+        message = None
+
+        try:
+            sql = """
+                SELECT uro_id, uro_user_id, usr_login, uro_rol_id, rol_name
+                FROM dawa.tb_user_rol
+                INNER JOIN dawa.tb_user ON uro_user_id = usr_id
+                INNER JOIN dawa.tb_rol ON uro_rol_id = rol_id
+                WHERE uro_state = true;
+            """
+            result_query = DataBaseHandle.getRecords(sql, 0)
+
+            if result_query['result']:
+                data = result_query['data']
+                result = True
+            else:
+                message = "Error al obtener roles de usuarios: " + str(result_query['message'])
+
+        except Exception as err:
+            HandleLogs.write_error("Error al obtener roles de usuarios: " + str(err))
+            message = "Error al obtener roles de usuarios: " + str(err)
+
+        return internal_response(result, data, message)
+
+    @staticmethod
     def getRolesByUser(p_user_id):
         result = False
         data = None

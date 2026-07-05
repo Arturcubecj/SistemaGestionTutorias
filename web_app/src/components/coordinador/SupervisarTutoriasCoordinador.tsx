@@ -4,7 +4,7 @@ import DetalleTutoriaCoord from './supervisar/DetalleTutoriaCoord';
 import CambiarEstado from './supervisar/CambiarEstado';
 import SeguimientoCaso from './supervisar/SeguimientoCaso';
 import SolicitudesEscaladas from './supervisar/SolicitudesEscaladas';
-import { obtenerTutorias, cambiarEstadoTutoria, estadoBonito } from '../../lib/api';
+import { obtenerTutorias, cambiarEstadoTutoria, asignarDocente, obtenerDocentes, estadoBonito } from '../../lib/api';
 
 // Estados tal como los maneja el backend (MAYUSCULAS) con su etiqueta visible.
 const ESTADOS = [
@@ -38,6 +38,7 @@ const estadoFiltroClass: Record<string, string> = {
 
 export default function SupervisarTutoriasCoordinador({ onVolver }: { onVolver: () => void }) {
   const [tutorias, setTutorias] = useState<any[]>([]);
+  const [docentes, setDocentes] = useState<any[]>([]);
   const [busqueda, setBusqueda] = useState('');
   const [filtroEstado, setFiltroEstado] = useState('Todos');
   const [modalAbierto, setModalAbierto] = useState<string | null>(null);
@@ -46,7 +47,9 @@ export default function SupervisarTutoriasCoordinador({ onVolver }: { onVolver: 
 
   const cargar = useCallback(async () => {
     setCargando(true);
-    setTutorias(await obtenerTutorias());
+    const [tuts, docs] = await Promise.all([obtenerTutorias(), obtenerDocentes()]);
+    setTutorias(tuts);
+    setDocentes(docs);
     setCargando(false);
   }, []);
 
@@ -65,7 +68,12 @@ export default function SupervisarTutoriasCoordinador({ onVolver }: { onVolver: 
   const abrirDetalle = (t: any) => { setSeleccionado(t); setModalAbierto("detalle"); };
   const abrirCambiarEstado = (t: any) => { setSeleccionado(t); setModalAbierto('cambiarEstado'); };
 
-  const manejarCambioEstado = async (nuevoEstado: string) => {
+  const manejarCambioEstado = async (nuevoEstado: string, nuevoDocenteId: number | null) => {
+    if (nuevoDocenteId && nuevoDocenteId !== seleccionado.tut_docente_id) {
+      const resDoc = await asignarDocente(seleccionado.tut_id, nuevoDocenteId);
+      if (!resDoc.result) { alert(resDoc.message || 'No se pudo reasignar el docente.'); return; }
+    }
+    if (nuevoEstado === seleccionado.tut_estado) { cerrarModal(); cargar(); return; }
     const res = await cambiarEstadoTutoria(seleccionado.tut_id, nuevoEstado);
     if (res.result) { cerrarModal(); cargar(); }
     else alert(res.message || 'No se pudo cambiar el estado.');
@@ -156,7 +164,7 @@ export default function SupervisarTutoriasCoordinador({ onVolver }: { onVolver: 
       </Modal>
 
       <Modal isOpen={modalAbierto === 'cambiarEstado'} onClose={cerrarModal} titulo="Cambiar Estado">
-        <CambiarEstado tutoria={seleccionado} onConfirmar={manejarCambioEstado} onCancelar={cerrarModal} />
+        <CambiarEstado tutoria={seleccionado} docentes={docentes} onConfirmar={manejarCambioEstado} onCancelar={cerrarModal} />
       </Modal>
 
       <Modal isOpen={modalAbierto === 'seguimiento'} onClose={cerrarModal} titulo="Seguimiento de Casos">

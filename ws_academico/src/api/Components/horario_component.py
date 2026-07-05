@@ -5,24 +5,41 @@ from datetime import datetime
 
 class HorarioComponent:
     @staticmethod
-    def getAllHorarios():
+    def getAllHorarios(p_filtros=None):
 
         result = False
         data = None
         message = None
 
         try:
-            #Construir el SQL
+            # Filtros opcionales: docente, asignatura (materia), y solo disponibles
+            p_filtros = p_filtros or {}
             sql = """
-                  SELECT hor_id, hor_docente_id, doc_nombres, doc_apellidos, hor_periodo_id, hor_dia_semana,
+                  SELECT hor_id, hor_docente_id, doc_nombres, doc_apellidos,
+                         (doc_nombres || ' ' || doc_apellidos) AS docente,
+                         hor_periodo_id, hor_dia_semana,
+                         hor_asignatura_id, asi_name, asi_codigo,
+                         TO_CHAR(hor_fecha, 'YYYY-MM-DD') hor_fecha, hor_ocupado,
                          TO_CHAR(hor_hora_inicio, 'HH24:MI') hor_hora_inicio, TO_CHAR(hor_hora_fin, 'HH24:MI') hor_hora_fin,
                          hor_modalidad, hor_created_by, TO_CHAR(hor_created_date, 'YYYY-MM-DD HH24:MI:SS') hor_created_date
-                  FROM dawa.tb_horario INNER JOIN dawa.tb_docente ON hor_docente_id = doc_id
+                  FROM dawa.tb_horario
+                       INNER JOIN dawa.tb_docente ON hor_docente_id = doc_id
+                       LEFT JOIN dawa.tb_asignatura ON hor_asignatura_id = asi_id
                   WHERE hor_state = true
-                  ORDER BY hor_dia_semana, hor_hora_inicio;
             """
+            record = []
+            if p_filtros.get('hor_docente_id'):
+                sql += " AND hor_docente_id = %s"
+                record.append(p_filtros['hor_docente_id'])
+            if p_filtros.get('hor_asignatura_id'):
+                sql += " AND hor_asignatura_id = %s"
+                record.append(p_filtros['hor_asignatura_id'])
+            if p_filtros.get('disponibles'):
+                # Solo horarios de tutoria libres y a futuro
+                sql += " AND hor_ocupado = false AND hor_fecha IS NOT NULL AND hor_fecha >= CURRENT_DATE"
+            sql += " ORDER BY hor_fecha NULLS LAST, hor_dia_semana, hor_hora_inicio;"
 
-            result_query = DataBaseHandle.getRecords(sql, 0)
+            result_query = DataBaseHandle.getRecords(sql, 0, tuple(record))
             if result_query['result']:
                 data = result_query['data']
                 result = True
@@ -78,11 +95,11 @@ class HorarioComponent:
         try:
             # Construir el SQL
             sql = """
-                  INSERT INTO dawa.tb_horario (hor_docente_id, hor_periodo_id, hor_dia_semana, hor_hora_inicio, hor_hora_fin, hor_modalidad, hor_created_by)
-                  VALUES (%s, %s, %s, %s, %s, %s, %s);
+                  INSERT INTO dawa.tb_horario (hor_docente_id, hor_periodo_id, hor_dia_semana, hor_asignatura_id, hor_fecha, hor_hora_inicio, hor_hora_fin, hor_modalidad, hor_created_by)
+                  VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s);
                   """
             #Construimos los parametros
-            record = (p_data['hor_docente_id'], p_data['hor_periodo_id'], p_data['hor_dia_semana'], p_data['hor_hora_inicio'], p_data['hor_hora_fin'], p_data['hor_modalidad'], p_data['hor_created_by'])
+            record = (p_data['hor_docente_id'], p_data.get('hor_periodo_id'), p_data.get('hor_dia_semana'), p_data.get('hor_asignatura_id'), p_data.get('hor_fecha'), p_data['hor_hora_inicio'], p_data['hor_hora_fin'], p_data.get('hor_modalidad', 'PRESENCIAL'), p_data['hor_created_by'])
 
             result_query = DataBaseHandle.ExecuteNonQuery(sql, record)
 

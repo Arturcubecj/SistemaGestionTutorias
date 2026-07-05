@@ -440,3 +440,80 @@ INSERT INTO dawa.tb_tutoria (tut_estudiante_id, tut_docente_id, tut_asignatura_i
 (2, 1, 2, 'Normalización de tablas',   'Repaso de tercera forma normal para el examen',                    '2026-06-17', '15:00', '16:00', 'VIRTUAL',    'PENDIENTE',  'mzambrano'),
 (1, NULL, 3, 'Herencia y polimorfismo','Necesito reforzar conceptos de POO',                               '2026-06-19', '09:00', '10:00', 'PRESENCIAL', 'SOLICITADA', 'aespinoza');
 
+SELECT EXTRACT(ISODOW FROM TO_DATE('2026-07-10','YYYY-MM-DD'));
+
+SELECT * FROM dawa.tb_docente
+
+
+-- El horario de tutoría se vincula a una materia (asignatura)
+ALTER TABLE dawa.tb_horario
+    ADD COLUMN IF NOT EXISTS hor_asignatura_id INTEGER REFERENCES dawa.tb_asignatura (asi_id);
+
+-- La disponibilidad de tutoría es por fecha específica (no día de semana)
+ALTER TABLE dawa.tb_horario
+    ADD COLUMN IF NOT EXISTS hor_fecha DATE;
+
+-- Al reservar, el horario queda ocupado
+ALTER TABLE dawa.tb_horario
+    ADD COLUMN IF NOT EXISTS hor_ocupado BOOLEAN NOT NULL DEFAULT FALSE;
+
+-- Los horarios de clase siguen usando dia_semana; los de tutoría usan fecha.
+-- Por eso dia_semana deja de ser obligatorio.
+ALTER TABLE dawa.tb_horario
+    ALTER COLUMN hor_dia_semana DROP NOT NULL;
+
+-- La tutoría recuerda qué horario reservó (para ocuparlo/liberarlo)
+ALTER TABLE dawa.tb_tutoria
+    ADD COLUMN IF NOT EXISTS tut_horario_id INTEGER REFERENCES dawa.tb_horario (hor_id);
+
+-- Índice de apoyo para la consulta del estudiante (disponibles por materia)
+CREATE INDEX IF NOT EXISTS idx_horario_disponible
+    ON dawa.tb_horario (hor_asignatura_id, hor_ocupado, hor_fecha);
+
+-- El nivel del estudiante es opcional en el registro
+ALTER TABLE dawa.tb_estudiante
+    ALTER COLUMN est_nivel DROP NOT NULL;
+
+-- El horario de tutoría se vincula a una materia (asignatura)
+ALTER TABLE dawa.tb_horario
+    ADD COLUMN IF NOT EXISTS hor_asignatura_id INTEGER REFERENCES dawa.tb_asignatura (asi_id);
+
+-- La disponibilidad de tutoría es por fecha específica (no día de semana)
+ALTER TABLE dawa.tb_horario
+    ADD COLUMN IF NOT EXISTS hor_fecha DATE;
+
+-- Al reservar, el horario queda ocupado
+ALTER TABLE dawa.tb_horario
+    ADD COLUMN IF NOT EXISTS hor_ocupado BOOLEAN NOT NULL DEFAULT FALSE;
+
+-- Los horarios de clase siguen usando dia_semana; los de tutoría usan fecha.
+-- Por eso dia_semana deja de ser obligatorio.
+ALTER TABLE dawa.tb_horario
+    ALTER COLUMN hor_dia_semana DROP NOT NULL;
+
+-- La tutoría recuerda qué horario reservó (para ocuparlo/liberarlo)
+ALTER TABLE dawa.tb_tutoria
+    ADD COLUMN IF NOT EXISTS tut_horario_id INTEGER REFERENCES dawa.tb_horario (hor_id);
+
+-- Índice de apoyo para la consulta del estudiante (disponibles por materia)
+CREATE INDEX IF NOT EXISTS idx_horario_disponible
+    ON dawa.tb_horario (hor_asignatura_id, hor_ocupado, hor_fecha);
+
+-- El nivel del estudiante es opcional en el registro
+ALTER TABLE dawa.tb_estudiante
+    ALTER COLUMN est_nivel DROP NOT NULL;
+
+-- El seguimiento de caso puede ser general del estudiante (sin tutoría específica)
+ALTER TABLE dawa.tb_seguimiento
+    ALTER COLUMN seg_tutoria_id DROP NOT NULL;
+
+
+SELECT ur.uro_id, u.usr_login, r.rol_name, ur.uro_state
+FROM dawa.tb_user_rol ur
+INNER JOIN dawa.tb_user u ON ur.uro_user_id = u.usr_id
+INNER JOIN dawa.tb_rol r ON ur.uro_rol_id = r.rol_id
+WHERE u.usr_login = 'coordinador'
+ORDER BY ur.uro_id;
+
+
+UPDATE dawa.tb_user_rol SET uro_state = true WHERE uro_id = 2;

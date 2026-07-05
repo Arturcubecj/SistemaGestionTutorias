@@ -1,21 +1,30 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import Modal from '../Modal';
-
-const estudiantes = [
-  { id: 1, nombre: 'Ana Torres', cedula: '0912345678', email: 'a.torres@ug.edu.ec', carrera: 'Ingeniería en Software', nivel: 7, tutoriasSolicitadas: 5, ultimaTutoria: '2026-06-20', estado: 'Activo' },
-  { id: 2, nombre: 'Luis Pérez', cedula: '0923456789', email: 'l.perez@ug.edu.ec', carrera: 'Ingeniería en Sistemas', nivel: 5, tutoriasSolicitadas: 3, ultimaTutoria: '2026-06-21', estado: 'Activo' },
-  { id: 3, nombre: 'María Gómez', cedula: '0934567890', email: 'm.gomez@ug.edu.ec', carrera: 'Ingeniería en Software', nivel: 3, tutoriasSolicitadas: 4, ultimaTutoria: '2026-06-22', estado: 'Activo' },
-  { id: 4, nombre: 'Jorge Lema', cedula: '0945678901', email: 'j.lema@ug.edu.ec', carrera: 'Medicina', nivel: 2, tutoriasSolicitadas: 1, ultimaTutoria: '2026-06-18', estado: 'Inactivo' },
-  { id: 5, nombre: 'Carla Ríos', cedula: '0956789012', email: 'c.rios@ug.edu.ec', carrera: 'Ingeniería Industrial', nivel: 8, tutoriasSolicitadas: 2, ultimaTutoria: '2026-06-25', estado: 'Activo' },
-  { id: 6, nombre: 'Pedro Suárez', cedula: '0967890123', email: 'p.suarez@ug.edu.ec', carrera: 'Ingeniería en Software', nivel: 6, tutoriasSolicitadas: 1, ultimaTutoria: '2026-06-18', estado: 'Activo' },
-];
-
-const carrerasDisponibles = ['Todas', ...new Set(estudiantes.map(e => e.carrera))];
+import { obtenerEstudiantes, obtenerTutorias } from '../../lib/api';
 
 export default function EstudiantesCoordinador({ onVolver }) {
+  const [estudiantes, setEstudiantes] = useState([]);
   const [busqueda, setBusqueda] = useState('');
   const [filtroCarrera, setFiltroCarrera] = useState('Todas');
   const [seleccionado, setSeleccionado] = useState(null);
+
+  useEffect(() => {
+    (async () => {
+      const [ests, tuts] = await Promise.all([obtenerEstudiantes(), obtenerTutorias()]);
+      setEstudiantes(ests.map((e) => {
+        const nombre = `${e.est_nombres} ${e.est_apellidos}`;
+        const suyas = tuts.filter((t) => t.tut_estudiante_id === e.est_id);
+        const ultima = suyas.reduce((max, t) => (t.tut_fecha > max ? t.tut_fecha : max), '');
+        return {
+          id: e.est_id, nombre, cedula: e.est_cedula, email: e.est_correo,
+          carrera: e.car_name || '-', nivel: e.est_nivel || '-',
+          tutoriasSolicitadas: suyas.length, ultimaTutoria: ultima || '-', estado: 'Activo',
+        };
+      }));
+    })();
+  }, []);
+
+  const carrerasDisponibles = ['Todas', ...new Set(estudiantes.map(e => e.carrera))];
 
   const estudiantesFiltrados = estudiantes.filter(e => {
     const coincideBusqueda =

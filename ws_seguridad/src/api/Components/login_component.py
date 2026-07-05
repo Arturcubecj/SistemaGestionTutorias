@@ -76,6 +76,7 @@ class loginComponent():
                 INNER JOIN dawa.tb_user ON uro_user_id = usr_id
                 WHERE usr_login = %s
                 AND rol_state = true AND uro_state = true
+                ORDER BY uro_id DESC
             """
 
             record = (p_user,)

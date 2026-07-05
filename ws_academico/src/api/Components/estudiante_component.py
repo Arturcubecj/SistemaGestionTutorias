@@ -82,7 +82,7 @@ class EstudianteComponent:
                   VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s);
                   """
             #Construimos los parametros
-            record = (p_data['est_user_id'], p_data['est_cedula'], p_data['est_nombres'], p_data['est_apellidos'], p_data['est_correo'], p_data['est_telefono'], p_data['est_carrera_id'], p_data['est_nivel'], p_data['est_created_by'])
+            record = (p_data.get('est_user_id'), p_data['est_cedula'], p_data['est_nombres'], p_data['est_apellidos'], p_data['est_correo'], p_data.get('est_telefono'), p_data['est_carrera_id'], p_data.get('est_nivel'), p_data['est_created_by'])
 
             result_query = DataBaseHandle.ExecuteNonQuery(sql, record)
 
@@ -113,7 +113,7 @@ class EstudianteComponent:
                   WHERE est_id = %s;
                   """
             # Construimos los parametros
-            record = (p_data['est_user_id'], p_data['est_cedula'], p_data['est_nombres'], p_data['est_apellidos'], p_data['est_correo'], p_data['est_telefono'], p_data['est_carrera_id'], p_data['est_nivel'], p_data['est_modified_by'], datetime.now(), p_data['est_id'])
+            record = (p_data.get('est_user_id'), p_data['est_cedula'], p_data['est_nombres'], p_data['est_apellidos'], p_data['est_correo'], p_data.get('est_telefono'), p_data['est_carrera_id'], p_data.get('est_nivel'), p_data['est_modified_by'], datetime.now(), p_data['est_id'])
 
             result_query = DataBaseHandle.ExecuteNonQuery(sql, record)
 

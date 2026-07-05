@@ -22,3 +22,8 @@
 14:18:28 - INF - post - ('Servicio para registrar bitácora de atención',)
 14:22:59 - INF - <module> - ('Servicio Finalizado',)
 14:22:59 - INF - <module> - ('Servicio Finalizado',)
+14:26:55 - INF - <module> - ('Servicio Iniciado',)
+14:26:55 - INF - <module> - ('Servicio Iniciado',)
+14:53:25 - INF - put - ('Servicio para cambiar el estado de la tutoría',)
+16:23:32 - INF - <module> - ('Servicio Finalizado',)
+16:23:32 - INF - <module> - ('Servicio Finalizado',)

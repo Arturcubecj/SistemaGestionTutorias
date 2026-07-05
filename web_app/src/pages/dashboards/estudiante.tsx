@@ -114,7 +114,7 @@ export default function EstudianteDashboard() {
         <main className="main-content-body">
           {vistaActual === 'inicio' && (
             <>
-              <h2>Hola, bienvenido {rol}</h2>
+              <h2>Hola, bienvenido {perfil?.est_nombres?.split(' ')[0] || rol}</h2>
               <p className="dashboard-subtitle">Panel de control para la gestión de tus tutorías académicas.</p>
               <div className="dashboard-grid">
                 <section className="dashboard-card-panel">

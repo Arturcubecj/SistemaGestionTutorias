@@ -1,28 +1,45 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
+import { obtenerTutorias, obtenerEstudiantes } from '../../lib/api';
 
-const tutoriasPorDocente = [
-  { docente: 'Ing. Carlos Martínez', asignatura: 'Desarrollo de Aplicaciones Web', atendidas: 12, confirmadas: 3, canceladas: 1, noAsistidas: 1 },
-  { docente: 'Dra. Laura Cedeño', asignatura: 'Bases de Datos Relacionales', atendidas: 9, confirmadas: 2, canceladas: 2, noAsistidas: 0 },
-  { docente: 'Mg. Juan Mora', asignatura: 'Calidad de Software', atendidas: 6, confirmadas: 1, canceladas: 0, noAsistidas: 1 },
-  { docente: 'Ing. Sofía Reyes', asignatura: 'Procesos Industriales', atendidas: 4, confirmadas: 2, canceladas: 1, noAsistidas: 0 },
-];
-
-const estudiantesAtendidos = [
-  { estudiante: 'Ana Torres', carrera: 'Ingeniería en Software', tutorias: 5, ultima: '2026-06-20', docente: 'Ing. Carlos Martínez' },
-  { estudiante: 'Luis Pérez', carrera: 'Ingeniería en Sistemas', tutorias: 3, ultima: '2026-06-21', docente: 'Dra. Laura Cedeño' },
-  { estudiante: 'María Gómez', carrera: 'Ingeniería en Software', tutorias: 4, ultima: '2026-06-22', docente: 'Ing. Carlos Martínez' },
-  { estudiante: 'Carla Ríos', carrera: 'Ingeniería Industrial', tutorias: 2, ultima: '2026-06-25', docente: 'Mg. Juan Mora' },
-  { estudiante: 'Pedro Suárez', carrera: 'Ingeniería en Software', tutorias: 1, ultima: '2026-06-18', docente: 'Ing. Carlos Martínez' },
-];
-
-const temasRecurrentes = [
-  { tema: 'Programación orientada a objetos', asignatura: 'Desarrollo de Aplicaciones Web', frecuencia: 14, porcentaje: 28 },
-  { tema: 'Consultas SQL y optimización', asignatura: 'Bases de Datos Relacionales', frecuencia: 11, porcentaje: 22 },
-  { tema: 'Pruebas unitarias y cobertura', asignatura: 'Calidad de Software', frecuencia: 9, porcentaje: 18 },
-  { tema: 'React hooks y estado', asignatura: 'Desarrollo de Aplicaciones Web', frecuencia: 8, porcentaje: 16 },
-  { tema: 'Normalización de bases de datos', asignatura: 'Bases de Datos Relacionales', frecuencia: 5, porcentaje: 10 },
-  { tema: 'Diagramas UML', asignatura: 'Calidad de Software', frecuencia: 3, porcentaje: 6 },
-];
+// Convierte las tutorías reales del backend en los datos de los 3 reportes
+function calcularReportes(tutorias, estudiantes) {
+  const porDoc = {};
+  for (const t of tutorias) {
+    const clave = `${t.docente || 'Sin asignar'}|${t.asignatura}`;
+    if (!porDoc[clave]) porDoc[clave] = { docente: t.docente || 'Sin asignar', asignatura: t.asignatura, atendidas: 0, confirmadas: 0, canceladas: 0, noAsistidas: 0 };
+    if (t.tut_estado === 'ATENDIDA') porDoc[clave].atendidas++;
+    else if (t.tut_estado === 'CONFIRMADA') porDoc[clave].confirmadas++;
+    else if (t.tut_estado === 'CANCELADA') porDoc[clave].canceladas++;
+    else if (t.tut_estado === 'NO_ASISTIDA') porDoc[clave].noAsistidas++;
+  }
+  const carreraDe = {};
+  for (const e of estudiantes) carreraDe[`${e.est_nombres} ${e.est_apellidos}`] = e.car_name || '-';
+  const porEst = {};
+  for (const t of tutorias) {
+    if (!porEst[t.estudiante]) porEst[t.estudiante] = { estudiante: t.estudiante, carrera: carreraDe[t.estudiante] || '-', tutorias: 0, ultima: '', docente: t.docente || 'Sin asignar' };
+    porEst[t.estudiante].tutorias++;
+    if (t.tut_fecha > porEst[t.estudiante].ultima) {
+      porEst[t.estudiante].ultima = t.tut_fecha;
+      porEst[t.estudiante].docente = t.docente || 'Sin asignar';
+    }
+  }
+  const porTema: Record<string, { tema: string; asignatura: string; frecuencia: number; porcentaje: number }> = {};
+  for (const t of tutorias) {
+    const clave = `${t.tut_tema}|${t.asignatura}`;
+    if (!porTema[clave]) porTema[clave] = { tema: t.tut_tema, asignatura: t.asignatura, frecuencia: 0, porcentaje: 0 };
+    porTema[clave].frecuencia++;
+  }
+  const listaTemas = Object.values(porTema).sort((a, b) => b.frecuencia - a.frecuencia);
+  const totalTemas = listaTemas.reduce((acc, t) => acc + t.frecuencia, 0) || 1;
+  for (const t of listaTemas) t.porcentaje = Math.round((t.frecuencia / totalTemas) * 100);
+  const stats = {
+    total: tutorias.length,
+    atendidas: tutorias.filter((t) => t.tut_estado === 'ATENDIDA').length,
+    pendientes: tutorias.filter((t) => ['SOLICITADA', 'PENDIENTE', 'CONFIRMADA'].includes(t.tut_estado)).length,
+    canceladas: tutorias.filter((t) => ['CANCELADA', 'NO_ASISTIDA'].includes(t.tut_estado)).length,
+  };
+  return { docentes: Object.values(porDoc), estudiantes: Object.values(porEst), temas: listaTemas, stats };
+}
 
 const tabs = [
   { id: 'docentes', label: 'Por Docente', icono: 'bi-person-badge' },
@@ -30,7 +47,7 @@ const tabs = [
   { id: 'temas', label: 'Temas Recurrentes', icono: 'bi-tags' },
 ];
 
-function exportarCSV(tabActiva) {
+function exportarCSV(tabActiva, datosReporte) {
   const titulos = {
     docentes: 'Tutorías_por_Docente',
     estudiantes: 'Estudiantes_Atendidos',
@@ -42,14 +59,14 @@ function exportarCSV(tabActiva) {
     temas: ['#', 'Tema', 'Asignatura', 'Frecuencia', 'Porcentaje'],
   };
   const filas = {
-    docentes: tutoriasPorDocente.map((d, i) => [
+    docentes: datosReporte.docentes.map((d, i) => [
       i + 1, d.docente, d.asignatura, d.atendidas, d.confirmadas, d.canceladas, d.noAsistidas,
       d.atendidas + d.confirmadas + d.canceladas + d.noAsistidas,
     ]),
-    estudiantes: estudiantesAtendidos.map((d, i) => [
+    estudiantes: datosReporte.estudiantes.map((d, i) => [
       i + 1, d.estudiante, d.carrera, d.tutorias, d.ultima, d.docente,
     ]),
-    temas: temasRecurrentes.map((d, i) => [
+    temas: datosReporte.temas.map((d, i) => [
       i + 1, d.tema, d.asignatura, `${d.frecuencia} veces`, `${d.porcentaje}%`,
     ]),
   };
@@ -66,7 +83,7 @@ function exportarCSV(tabActiva) {
   URL.revokeObjectURL(url);
 }
 
-function exportarPDFSimple(tabActiva) {
+function exportarPDFSimple(tabActiva, datosReporte) {
   const titulos = {
     docentes: 'Reporte de Tutorías por Docente',
     estudiantes: 'Reporte de Estudiantes Atendidos',
@@ -78,14 +95,14 @@ function exportarPDFSimple(tabActiva) {
     temas: ['#', 'Tema', 'Asignatura', 'Frecuencia', 'Porcentaje'],
   };
   const filas = {
-    docentes: tutoriasPorDocente.map((d, i) => [
+    docentes: datosReporte.docentes.map((d, i) => [
       i + 1, d.docente, d.asignatura, d.atendidas, d.confirmadas, d.canceladas, d.noAsistidas,
       d.atendidas + d.confirmadas + d.canceladas + d.noAsistidas,
     ]),
-    estudiantes: estudiantesAtendidos.map((d, i) => [
+    estudiantes: datosReporte.estudiantes.map((d, i) => [
       i + 1, d.estudiante, d.carrera, d.tutorias, d.ultima, d.docente,
     ]),
-    temas: temasRecurrentes.map((d, i) => [
+    temas: datosReporte.temas.map((d, i) => [
       i + 1, d.tema, d.asignatura, `${d.frecuencia} veces`, `${d.porcentaje}%`,
     ]),
   };
@@ -115,14 +132,22 @@ function exportarPDFSimple(tabActiva) {
 export default function ReportesCoordinador({ onVolver }) {
   const [tabActiva, setTabActiva] = useState('docentes');
   const [busqueda, setBusqueda] = useState('');
+  const [datosReporte, setDatosReporte] = useState({ docentes: [], estudiantes: [], temas: [], stats: { total: 0, atendidas: 0, pendientes: 0, canceladas: 0 } });
+
+  useEffect(() => {
+    (async () => {
+      const [tuts, ests] = await Promise.all([obtenerTutorias(), obtenerEstudiantes()]);
+      setDatosReporte(calcularReportes(tuts, ests));
+    })();
+  }, []);
 
   const handleTabChange = (id) => { setTabActiva(id); setBusqueda(''); };
 
   const tarjetas = [
-    { label: 'Total Tutorías', valor: '47', icono: 'bi-calendar-check', colorClass: 'rpt-card-icon--indigo' },
-    { label: 'Atendidas',      valor: '31', icono: 'bi-check-circle',   colorClass: 'rpt-card-icon--green'  },
-    { label: 'Pendientes',     valor: '8',  icono: 'bi-hourglass-split', colorClass: 'rpt-card-icon--amber'  },
-    { label: 'Canceladas',     valor: '8',  icono: 'bi-x-circle',       colorClass: 'rpt-card-icon--red'    },
+    { label: 'Total Tutorías', valor: String(datosReporte.stats.total), icono: 'bi-calendar-check', colorClass: 'rpt-card-icon--indigo' },
+    { label: 'Atendidas',      valor: String(datosReporte.stats.atendidas), icono: 'bi-check-circle',   colorClass: 'rpt-card-icon--green'  },
+    { label: 'Pendientes',     valor: String(datosReporte.stats.pendientes), icono: 'bi-hourglass-split', colorClass: 'rpt-card-icon--amber'  },
+    { label: 'Canceladas',     valor: String(datosReporte.stats.canceladas), icono: 'bi-x-circle',       colorClass: 'rpt-card-icon--red'    },
   ];
 
   return (
@@ -134,10 +159,10 @@ export default function ReportesCoordinador({ onVolver }) {
           <p className="rpt-subtitle">Estadísticas y reportes académicos del sistema de tutorías.</p>
         </div>
         <div className="rpt-header-actions">
-          <button className="rpt-btn rpt-btn--green" onClick={() => exportarCSV(tabActiva)}>
+          <button className="rpt-btn rpt-btn--green" onClick={() => exportarCSV(tabActiva, datosReporte)}>
             <i className="bi bi-file-earmark-excel"></i> Exportar CSV
           </button>
-          <button className="rpt-btn rpt-btn--red" onClick={() => exportarPDFSimple(tabActiva)}>
+          <button className="rpt-btn rpt-btn--red" onClick={() => exportarPDFSimple(tabActiva, datosReporte)}>
             <i className="bi bi-file-earmark-pdf"></i> Exportar PDF
           </button>
           <button className="rpt-btn rpt-btn--outline" onClick={onVolver}>
@@ -193,9 +218,9 @@ export default function ReportesCoordinador({ onVolver }) {
       </div>
 
       {/* Contenido por tab */}
-      {tabActiva === 'docentes'     && <TablaDocentes    datos={tutoriasPorDocente}    busqueda={busqueda} />}
-      {tabActiva === 'estudiantes'  && <TablaEstudiantes datos={estudiantesAtendidos}  busqueda={busqueda} />}
-      {tabActiva === 'temas'        && <TablaTemas       datos={temasRecurrentes}      busqueda={busqueda} />}
+      {tabActiva === 'docentes'     && <TablaDocentes    datos={datosReporte.docentes}    busqueda={busqueda} />}
+      {tabActiva === 'estudiantes'  && <TablaEstudiantes datos={datosReporte.estudiantes}  busqueda={busqueda} />}
+      {tabActiva === 'temas'        && <TablaTemas       datos={datosReporte.temas}      busqueda={busqueda} />}
     </div>
   );
 }

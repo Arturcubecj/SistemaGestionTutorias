@@ -487,3 +487,93 @@ export async function reporteTutorias(tipo: string): Promise<any[]> {
 export async function obtenerNotificaciones(): Promise<any[]> {
   return listaData(await apiTutorias('/tutoria/notificacion'));
 }
+
+// ============================================================================
+// Flujo de tutorías por materia con reserva de horarios
+// Coordinador asigna materias (paralelos) → Docente publica horarios de
+// tutoría por materia y fecha → Estudiante reserva y el horario queda ocupado.
+// ============================================================================
+
+// Horarios (viven en ws_academico). Filtros: por docente, por materia, solo libres.
+export async function obtenerHorarios(filtros: { docenteId?: number; asignaturaId?: number; disponibles?: boolean } = {}): Promise<any[]> {
+  const qs = new URLSearchParams();
+  if (filtros.docenteId) qs.append('hor_docente_id', String(filtros.docenteId));
+  if (filtros.asignaturaId) qs.append('hor_asignatura_id', String(filtros.asignaturaId));
+  if (filtros.disponibles) qs.append('disponibles', '1');
+  const s = qs.toString();
+  return listaData(await apiAcademico(`/academico/horario${s ? '?' + s : ''}`));
+}
+
+export async function crearHorario(datos: any): Promise<ApiResponse> {
+  return apiAcademico('/academico/horario', {
+    method: 'POST',
+    body: { ...datos, hor_created_by: usuarioActual() },
+  });
+}
+
+export async function eliminarHorario(id: number): Promise<ApiResponse> {
+  return apiAcademico('/academico/horario', {
+    method: 'DELETE',
+    body: { hor_id: id, hor_deleted_by: usuarioActual() },
+  });
+}
+
+// Materias asignadas a un docente (los paralelos que el coordinador le creó)
+export async function obtenerMateriasDocente(docenteId: number): Promise<any[]> {
+  const paralelos = await obtenerParalelos();
+  const propios = paralelos.filter((p: any) => p.par_docente_id === docenteId);
+  // Sin duplicados por asignatura
+  const vistos = new Set<number>();
+  const materias: any[] = [];
+  for (const p of propios) {
+    if (!vistos.has(p.par_asignatura_id)) {
+      vistos.add(p.par_asignatura_id);
+      materias.push({ asi_id: p.par_asignatura_id, asi_name: p.asi_name || `Asignatura ${p.par_asignatura_id}` });
+    }
+  }
+  return materias;
+}
+
+// ============================================================================
+// Administración de usuarios y roles (ws_seguridad) - módulo Usuarios del admin
+// ============================================================================
+
+export async function obtenerUsuarios(): Promise<any[]> {
+  return listaData(await apiSeguridad('/security/user'));
+}
+
+export async function crearUsuario(datos: { usr_login: string; usr_name: string; usr_mail: string; usr_password: string }): Promise<ApiResponse> {
+  return apiSeguridad('/security/user', {
+    method: 'POST',
+    body: { ...datos, usr_created_by: usuarioActual() },
+  });
+}
+
+export async function eliminarUsuario(usrId: number): Promise<ApiResponse> {
+  return apiSeguridad('/security/user', {
+    method: 'DELETE',
+    body: { usr_id: usrId, usr_deleted_by: usuarioActual() },
+  });
+}
+
+export async function obtenerRoles(): Promise<any[]> {
+  return listaData(await apiSeguridad('/security/rol'));
+}
+
+export async function obtenerUserRoles(): Promise<any[]> {
+  return listaData(await apiSeguridad('/security/user-rol'));
+}
+
+export async function asignarRolUsuario(userId: number, rolId: number): Promise<ApiResponse> {
+  return apiSeguridad('/security/user-rol', {
+    method: 'POST',
+    body: { uro_user_id: userId, uro_rol_id: rolId, uro_created_by: usuarioActual() },
+  });
+}
+
+export async function quitarRolUsuario(uroId: number): Promise<ApiResponse> {
+  return apiSeguridad('/security/user-rol', {
+    method: 'DELETE',
+    body: { uro_id: uroId, uro_deleted_by: usuarioActual() },
+  });
+}

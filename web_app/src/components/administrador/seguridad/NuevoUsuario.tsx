@@ -1,18 +1,20 @@
 import { useState } from 'react';
- 
+
 export default function NuevoUsuario({ estudiantes, docentes, onGuardar, onCancelar }) {
   const [paso, setPaso] = useState(1);
   const [tipo, setTipo] = useState(null);
   const [seleccionId, setSeleccionId] = useState('');
   const [formAdmin, setFormAdmin] = useState({ nombre: '', usuario: '', contrasena: '', confirmar: '' });
   const [errorAdmin, setErrorAdmin] = useState('');
- 
+  const [guardando, setGuardando] = useState(false);
+
   const tipos = [
-    { id: 'Estudiante',    icono: 'bi-person',       variante: 'estudiante',    descripcion: 'Vincula un estudiante registrado' },
+    { id: 'Estudiante',    icono: 'bi-person',        variante: 'estudiante',    descripcion: 'Vincula un estudiante registrado' },
     { id: 'Docente',       icono: 'bi-person-badge',  variante: 'docente',       descripcion: 'Vincula un docente registrado' },
+    { id: 'Coordinador',   icono: 'bi-person-gear',   variante: 'coordinador',   descripcion: 'Crea una cuenta de coordinador' },
     { id: 'Administrador', icono: 'bi-shield-lock',   variante: 'administrador', descripcion: 'Crea una cuenta de administrador' },
   ];
- 
+
   const elegirTipo = (t) => {
     setTipo(t);
     setPaso(2);
@@ -20,25 +22,31 @@ export default function NuevoUsuario({ estudiantes, docentes, onGuardar, onCance
     setFormAdmin({ nombre: '', usuario: '', contrasena: '', confirmar: '' });
     setErrorAdmin('');
   };
- 
-  const manejarGuardar = () => {
-    if (tipo === 'Administrador') {
-      if (!formAdmin.nombre || !formAdmin.usuario || !formAdmin.contrasena) {
-        setErrorAdmin('Todos los campos son obligatorios.'); return;
+
+  const manejarGuardar = async () => {
+    if (guardando) return;
+    setGuardando(true);
+    try {
+      if (tipo === 'Administrador' || tipo === 'Coordinador') {
+        if (!formAdmin.nombre || !formAdmin.usuario || !formAdmin.contrasena) {
+          setErrorAdmin('Todos los campos son obligatorios.'); return;
+        }
+        if (formAdmin.contrasena !== formAdmin.confirmar) {
+          setErrorAdmin('Las contraseñas no coinciden.'); return;
+        }
+        await onGuardar({ tipo, nombre: formAdmin.nombre, usuario: formAdmin.usuario, contrasena: formAdmin.contrasena });
+      } else {
+        if (!seleccionId) return;
+        const lista = tipo === 'Estudiante' ? estudiantes : docentes;
+        const persona = lista.find(p => String(p.id) === String(seleccionId));
+        if (!persona) return;
+        await onGuardar({ tipo, persona });
       }
-      if (formAdmin.contrasena !== formAdmin.confirmar) {
-        setErrorAdmin('Las contraseñas no coinciden.'); return;
-      }
-      onGuardar({ nombre: formAdmin.nombre, usuario: formAdmin.usuario, rol: 'Administrador', estado: 'Activo' });
-    } else {
-      if (!seleccionId) return;
-      const lista = tipo === 'Estudiante' ? estudiantes : docentes;
-      const persona = lista.find(p => p.id === parseInt(seleccionId));
-      if (!persona) return;
-      onGuardar({ nombre: persona.nombre, usuario: persona.cedula, rol: tipo, estado: 'Activo' });
+    } finally {
+      setGuardando(false);
     }
   };
- 
+
   return (
     <div>
       {/* Paso 1: elegir tipo */}
@@ -68,15 +76,15 @@ export default function NuevoUsuario({ estudiantes, docentes, onGuardar, onCance
           </div>
         </div>
       )}
- 
+
       {/* Paso 2: datos según tipo */}
       {paso === 2 && (
         <div>
           <button className="nu-btn-volver" onClick={() => setPaso(1)}>
             <i className="bi bi-arrow-left"></i> Volver
           </button>
- 
-          {/* Estudiante o Docente */}
+
+          {/* Estudiante o Docente: vincular persona real sin cuenta */}
           {(tipo === 'Estudiante' || tipo === 'Docente') && (
             <div className="nu-paso">
               <div className="nu-aviso nu-aviso--info">
@@ -91,22 +99,28 @@ export default function NuevoUsuario({ estudiantes, docentes, onGuardar, onCance
                     <option key={p.id} value={p.id}>{p.nombre} — {p.cedula}</option>
                   ))}
                 </select>
+                {(tipo === 'Estudiante' ? estudiantes : docentes).length === 0 && (
+                  <div className="nu-error" style={{ marginTop: 8 }}>
+                    <i className="bi bi-info-circle"></i>
+                    No hay {tipo.toLowerCase()}s sin cuenta. Regístralos primero en su módulo.
+                  </div>
+                )}
               </div>
               <div className="form-actions">
                 <button type="button" className="btn-form cancelar" onClick={onCancelar}>Cancelar</button>
-                <button type="button" className="btn-form enviar" onClick={manejarGuardar} disabled={!seleccionId}>
-                  Crear Cuenta
+                <button type="button" className="btn-form enviar" onClick={manejarGuardar} disabled={!seleccionId || guardando}>
+                  {guardando ? 'Creando...' : 'Crear Cuenta'}
                 </button>
               </div>
             </div>
           )}
- 
-          {/* Administrador */}
-          {tipo === 'Administrador' && (
+
+          {/* Coordinador o Administrador: cuenta manual */}
+          {(tipo === 'Administrador' || tipo === 'Coordinador') && (
             <div className="nu-paso">
               <div className="nu-aviso nu-aviso--advertencia">
                 <i className="bi bi-exclamation-triangle"></i>
-                Estás creando una cuenta con permisos de <strong>Administrador</strong>. Define una contraseña segura.
+                Estás creando una cuenta con permisos de <strong>{tipo}</strong>. Define una contraseña segura.
               </div>
               <div className="form-group">
                 <label>Nombre completo</label>
@@ -114,7 +128,7 @@ export default function NuevoUsuario({ estudiantes, docentes, onGuardar, onCance
               </div>
               <div className="form-group">
                 <label>Correo / Usuario</label>
-                <input name="usuario" className="form-control" placeholder="Ej. admin2@ug.edu.ec" value={formAdmin.usuario} onChange={e => setFormAdmin(p => ({ ...p, usuario: e.target.value }))} />
+                <input name="usuario" className="form-control" placeholder="Ej. coordinador2@ug.edu.ec" value={formAdmin.usuario} onChange={e => setFormAdmin(p => ({ ...p, usuario: e.target.value }))} />
               </div>
               <div className="form-group">
                 <label>Contraseña</label>
@@ -131,7 +145,9 @@ export default function NuevoUsuario({ estudiantes, docentes, onGuardar, onCance
               )}
               <div className="form-actions">
                 <button type="button" className="btn-form cancelar" onClick={onCancelar}>Cancelar</button>
-                <button type="button" className="btn-form enviar" onClick={manejarGuardar}>Crear Cuenta</button>
+                <button type="button" className="btn-form enviar" onClick={manejarGuardar} disabled={guardando}>
+                  {guardando ? 'Creando...' : 'Crear Cuenta'}
+                </button>
               </div>
             </div>
           )}

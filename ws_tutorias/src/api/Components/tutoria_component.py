@@ -17,19 +17,41 @@ class TutoriaComponent:
         message = None
 
         try:
+            horario_id = p_data.get('tut_horario_id')
+
+            # Si la solicitud reserva un horario publicado, validar que siga libre
+            if horario_id:
+                sql_check = """
+                    SELECT hor_ocupado FROM dawa.tb_horario
+                    WHERE hor_id = %s AND hor_state = true;
+                """
+                check = DataBaseHandle.getRecords(sql_check, 1, (horario_id,))
+                if not check['result'] or check['data'] is None:
+                    return internal_response(False, None, "El horario seleccionado no existe.")
+                if check['data']['hor_ocupado']:
+                    return internal_response(False, None, "Ese horario ya fue reservado por otro estudiante. Elige otro.")
+
             sql = """
                 INSERT INTO dawa.tb_tutoria
-                    (tut_estudiante_id, tut_asignatura_id, tut_tema, tut_descripcion,
+                    (tut_estudiante_id, tut_asignatura_id, tut_horario_id, tut_docente_id,
+                     tut_tema, tut_descripcion,
                      tut_fecha, tut_hora_inicio, tut_hora_fin, tut_modalidad,
                      tut_estado, tut_created_by)
-                VALUES (%s, %s, %s, %s, %s, %s, %s, %s, 'SOLICITADA', %s);
+                VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, 'SOLICITADA', %s);
             """
             record = (p_data['tut_estudiante_id'], p_data['tut_asignatura_id'],
+                      horario_id, p_data.get('tut_docente_id'),
                       p_data['tut_tema'], p_data.get('tut_descripcion'),
                       p_data['tut_fecha'], p_data['tut_hora_inicio'], p_data['tut_hora_fin'],
                       p_data.get('tut_modalidad', 'PRESENCIAL'), p_data['tut_created_by'])
 
             result_query = DataBaseHandle.ExecuteNonQuery(sql, record)
+
+            # Al reservar, el horario queda ocupado
+            if result_query['result'] and horario_id:
+                DataBaseHandle.ExecuteNonQuery(
+                    "UPDATE dawa.tb_horario SET hor_ocupado = true WHERE hor_id = %s;",
+                    (horario_id,))
 
             if result_query['result']:
                 data = result_query['data']
@@ -109,16 +131,17 @@ class TutoriaComponent:
             t = tutoria['data']
 
             # Validar disponibilidad del docente
-            disp = DisponibilidadComponent.validarDisponibilidad(
-                p_data['tut_docente_id'], t['tut_fecha'], t['tut_hora_inicio'], t['tut_hora_fin'])
+            if t.get('tut_horario_id') is None:
+                disp = DisponibilidadComponent.validarDisponibilidad(
+                    p_data['tut_docente_id'], t['tut_fecha'], t['tut_hora_inicio'], t['tut_hora_fin'])
 
-            if not disp['result']:
-                message = disp['message']
-                return internal_response(result, data, message)
+                if not disp['result']:
+                    message = disp['message']
+                    return internal_response(result, data, message)
 
-            if not disp['data']['disponible']:
-                message = disp['data']['motivo']
-                return internal_response(result, data, message)
+                if not disp['data']['disponible']:
+                    message = disp['data']['motivo']
+                    return internal_response(result, data, message)
 
             sql = """
                 UPDATE dawa.tb_tutoria
@@ -127,14 +150,14 @@ class TutoriaComponent:
                     tut_modified_by = %s,
                     tut_modified_date = NOW()
                 WHERE tut_id = %s
-                AND tut_estado = 'SOLICITADA';
+                AND tut_estado IN ('SOLICITADA', 'PENDIENTE');
             """
             record = (p_data['tut_docente_id'], p_data['tut_modified_by'], p_data['tut_id'])
             result_query = DataBaseHandle.ExecuteNonQuery(sql, record)
 
             if result_query['result']:
                 if result_query['data'] == 0:
-                    message = "Solo se puede asignar docente a tutorías en estado SOLICITADA"
+                    message = "Solo se puede asignar/reasignar docente a tutorías en estado Solicitada o Pendiente"
                 else:
                     data = result_query['data']
                     result = True
@@ -172,12 +195,14 @@ class TutoriaComponent:
             if nuevo_estado == 'CONFIRMADA':
                 if t['tut_docente_id'] is None:
                     message = "No se puede confirmar una tutoría sin docente asignado"
+                    message = "No se puede confirmar una tutoría sin docente asignado"
                     return internal_response(result, data, message)
-                disp = DisponibilidadComponent.validarDisponibilidad(
-                    t['tut_docente_id'], t['tut_fecha'], t['tut_hora_inicio'], t['tut_hora_fin'])
-                if disp['result'] and not disp['data']['disponible']:
-                    message = disp['data']['motivo']
-                    return internal_response(result, data, message)
+                if t.get('tut_horario_id') is None:
+                    disp = DisponibilidadComponent.validarDisponibilidad(
+                        t['tut_docente_id'], t['tut_fecha'], t['tut_hora_inicio'], t['tut_hora_fin'])
+                    if disp['result'] and not disp['data']['disponible']:
+                        message = disp['data']['motivo']
+                        return internal_response(result, data, message)
 
             # Regla: el estudiante puede cancelar antes del tiempo límite parametrizado
             if nuevo_estado == 'CANCELADA':
@@ -207,6 +232,13 @@ class TutoriaComponent:
             if result_query['result']:
                 data = result_query['data']
                 result = True
+                # Si la tutoría reservó un horario y se cancela, el horario se libera
+                if nuevo_estado == 'CANCELADA':
+                    DataBaseHandle.ExecuteNonQuery(
+                        """UPDATE dawa.tb_horario SET hor_ocupado = false
+                           WHERE hor_id = (SELECT tut_horario_id FROM dawa.tb_tutoria WHERE tut_id = %s)
+                             AND hor_id IS NOT NULL;""",
+                        (p_data['tut_id'],))
                 TutoriaComponent.notificarCambio(p_data['tut_id'], nuevo_estado)
             else:
                 message = "Error al cambiar el estado: " + str(result_query['message'])
@@ -264,7 +296,7 @@ class TutoriaComponent:
 
         try:
             sql = """
-                SELECT tut_id, tut_estudiante_id, tut_docente_id, tut_asignatura_id,
+                SELECT tut_id, tut_estudiante_id, tut_docente_id, tut_asignatura_id, tut_horario_id,
                        tut_tema, tut_estado, tut_asistencia,
                        TO_CHAR(tut_fecha, 'YYYY-MM-DD') tut_fecha,
                        TO_CHAR(tut_hora_inicio, 'HH24:MI') tut_hora_inicio,

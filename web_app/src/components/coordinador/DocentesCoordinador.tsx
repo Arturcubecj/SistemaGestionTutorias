@@ -1,20 +1,40 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import Modal from '../Modal';
-
-const docentes = [
-  { id: 1, nombre: 'Carlos Martínez', titulo: 'Ing.', email: 'c.martinez@ug.edu.ec', facultad: 'Facultad de Ciencias Matemáticas y Físicas', especialidad: 'Desarrollo de Software', tutoriasAtendidas: 12, estado: 'Activo' },
-  { id: 2, nombre: 'Laura Cedeño', titulo: 'Dra.', email: 'l.cedeno@ug.edu.ec', facultad: 'Facultad de Ciencias Matemáticas y Físicas', especialidad: 'Bases de Datos', tutoriasAtendidas: 9, estado: 'Activo' },
-  { id: 3, nombre: 'Juan Mora', titulo: 'Mg.', email: 'j.mora@ug.edu.ec', facultad: 'Facultad de Filosofía, Letras y Ciencias de la Educación', especialidad: 'Pedagogía', tutoriasAtendidas: 6, estado: 'Activo' },
-  { id: 4, nombre: 'Roberto Alvarado', titulo: 'Dr.', email: 'r.alvarado@ug.edu.ec', facultad: 'Facultad de Ciencias Matemáticas y Físicas', especialidad: 'Matemáticas', tutoriasAtendidas: 0, estado: 'Inactivo' },
-  { id: 5, nombre: 'Sofía Reyes', titulo: 'Ing.', email: 's.reyes@ug.edu.ec', facultad: 'Facultad de Ingeniería Industrial', especialidad: 'Procesos Industriales', tutoriasAtendidas: 4, estado: 'Activo' },
-];
-
-const facultadesDisponibles = ['Todas', ...new Set(docentes.map(d => d.facultad))];
+import { obtenerDocentes, obtenerTutorias, obtenerParalelos, obtenerAsignaturas, obtenerCarreras, obtenerFacultades } from '../../lib/api';
 
 export default function DocentesCoordinador({ onVolver }) {
+  const [docentes, setDocentes] = useState([]);
   const [busqueda, setBusqueda] = useState('');
   const [filtroFacultad, setFiltroFacultad] = useState('Todas');
   const [seleccionado, setSeleccionado] = useState(null);
+
+  useEffect(() => {
+    (async () => {
+      const [docs, tuts, pars, asigs, cars, facs] = await Promise.all([
+        obtenerDocentes(), obtenerTutorias(), obtenerParalelos(),
+        obtenerAsignaturas(), obtenerCarreras(), obtenerFacultades(),
+      ]);
+      setDocentes(docs.map((d) => {
+        const suyos = pars.filter((p) => p.par_docente_id === d.doc_id);
+        const materias = [...new Set(suyos.map((p) => p.asi_name))];
+        let facultad = '-';
+        if (suyos.length > 0) {
+          const asig = asigs.find((a) => a.asi_id === suyos[0].par_asignatura_id);
+          const car = cars.find((c) => c.car_id === asig?.asi_carrera_id);
+          facultad = facs.find((f) => f.fac_id === car?.car_facultad_id)?.fac_name || '-';
+        }
+        const atendidas = tuts.filter((t) => t.tut_docente_id === d.doc_id && t.tut_estado === 'ATENDIDA').length;
+        return {
+          id: d.doc_id, nombre: `${d.doc_nombres} ${d.doc_apellidos}`, titulo: '',
+          email: d.doc_correo, facultad,
+          especialidad: materias.length ? materias.join(', ') : 'Sin materias asignadas',
+          tutoriasAtendidas: atendidas, estado: 'Activo',
+        };
+      }));
+    })();
+  }, []);
+
+  const facultadesDisponibles = ['Todas', ...new Set(docentes.map(d => d.facultad))];
 
   const docentesFiltrados = docentes.filter(d => {
     const coincideBusqueda =

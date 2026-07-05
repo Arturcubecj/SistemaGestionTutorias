@@ -12,8 +12,9 @@ const estadoBadgeClass: Record<string, string> = {
   NO_ASISTIDA: 'badge-estado--no-asistida',
 };
 
-export default function CambiarEstado({ tutoria, onConfirmar, onCancelar }: any) {
+export default function CambiarEstado({ tutoria, docentes = [], onConfirmar, onCancelar }: any) {
   const [nuevoEstado, setNuevoEstado] = useState(tutoria?.tut_estado || 'PENDIENTE');
+  const [nuevoDocenteId, setNuevoDocenteId] = useState(tutoria?.tut_docente_id ? String(tutoria.tut_docente_id) : '');
   if (!tutoria) return null;
 
   return (
@@ -43,9 +44,19 @@ export default function CambiarEstado({ tutoria, onConfirmar, onCancelar }: any)
         <span className={`badge-estado ${estadoBadgeClass[nuevoEstado] || ''}`}>{estadoBonito(nuevoEstado)}</span>
       </div>
 
+      <div className="form-group">
+        <label>Docente asignado</label>
+        <select className="form-control" value={nuevoDocenteId} onChange={(e) => setNuevoDocenteId(e.target.value)}>
+          {!nuevoDocenteId && <option value="">Selecciona un docente</option>}
+          {docentes.map((d: any) => (
+            <option key={d.doc_id} value={d.doc_id}>{d.doc_nombres} {d.doc_apellidos}</option>
+          ))}
+        </select>
+      </div>
+
       <div className="form-actions">
         <button type="button" className="btn-form cancelar" onClick={onCancelar}>Cancelar</button>
-        <button type="button" className="btn-form enviar" onClick={() => onConfirmar(nuevoEstado)}>Guardar Cambio</button>
+        <button type="button" className="btn-form enviar" onClick={() => onConfirmar(nuevoEstado, nuevoDocenteId ? Number(nuevoDocenteId) : null)} disabled={!nuevoDocenteId}>Guardar Cambio</button>
       </div>
     </div>
   );

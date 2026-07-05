@@ -56,7 +56,7 @@ export default function DocenteDashboard() {
         <main className="main-content-body">
           {vistaActual === 'inicio' && (
             <>
-              <h2>Bienvenido, Docente {rol}</h2>
+              <h2>Bienvenido, Docente {perfil?.doc_nombres || rol} </h2>
               <p className="dashboard-subtitle">Panel de control para la gestión de tutorías y horarios.</p>
 
               <div className="dashboard-grid">

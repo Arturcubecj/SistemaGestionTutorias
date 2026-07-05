@@ -94,7 +94,7 @@ class DocenteComponent:
                   VALUES (%s, %s, %s, %s, %s, %s, %s);
                   """
             #Construimos los parametros
-            record = (p_data['doc_user_id'], p_data['doc_cedula'], p_data['doc_nombres'], p_data['doc_apellidos'], p_data['doc_correo'], p_data['doc_telefono'], p_data['doc_created_by'])
+            record = (p_data.get('doc_user_id'), p_data['doc_cedula'], p_data['doc_nombres'], p_data['doc_apellidos'], p_data['doc_correo'], p_data.get('doc_telefono'), p_data['doc_created_by'])
 
             result_query = DataBaseHandle.ExecuteNonQuery(sql, record)
 
@@ -125,7 +125,7 @@ class DocenteComponent:
                   WHERE doc_id = %s;
                   """
             # Construimos los parametros
-            record = (p_data['doc_user_id'], p_data['doc_cedula'], p_data['doc_nombres'], p_data['doc_apellidos'], p_data['doc_correo'], p_data['doc_telefono'], p_data['doc_modified_by'], datetime.now(), p_data['doc_id'])
+            record = (p_data.get('doc_user_id'), p_data['doc_cedula'], p_data['doc_nombres'], p_data['doc_apellidos'], p_data['doc_correo'], p_data.get('doc_telefono'), p_data['doc_modified_by'], datetime.now(), p_data['doc_id'])
 
             result_query = DataBaseHandle.ExecuteNonQuery(sql, record)
 

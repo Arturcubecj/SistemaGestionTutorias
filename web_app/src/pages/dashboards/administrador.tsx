@@ -14,10 +14,10 @@ import Periodos from "../../components/administrador/Periodos";
 import Docentes from "../../components/administrador/Docentes";
 import Estudiantes from "../../components/administrador/Estudiantes";
 import SupervisarTutorias from "../../components/administrador/Tutorias";
-import Reportes from "../../components/administrador/Reportes";
-import MetricasUsoIA from "../../components/administrador/Metricas";
-import PreguntasFrecuentes from "../../components/administrador/Faq";
-import BaseConocimiento from "../../components/administrador/Conocimiento";
+import Reportes from "../../components/administrador/reportes";
+import MetricasUsoIA from "../../components/administrador/metricas";
+import PreguntasFrecuentes from "../../components/administrador/faq";
+import BaseConocimiento from "../../components/administrador/conocimiento";
 import Usuarios from "../../components/administrador/Usuarios";
 import Paralelos from "../../components/administrador/Paralelos";
 

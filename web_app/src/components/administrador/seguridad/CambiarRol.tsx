@@ -1,7 +1,7 @@
 import { useState } from 'react';
 
-export default function CambiarRol({ usuario, onConfirmar, onCancelar }) {
-  const [nuevoRol, setNuevoRol] = useState(usuario?.rol || 'Docente');
+export default function CambiarRol({ usuario, rolActual, onConfirmar, onCancelar }) {
+  const [nuevoRol, setNuevoRol] = useState(rolActual || 'Docente');
 
   if (!usuario) return null;
 
@@ -10,8 +10,8 @@ export default function CambiarRol({ usuario, onConfirmar, onCancelar }) {
       <div className="cambiar-rol-usuario">
         <i className="bi bi-person-badge cambiar-rol-icono"></i>
         <div>
-          <div className="cambiar-rol-nombre">{usuario.nombre}</div>
-          <div className="cambiar-rol-cuenta">{usuario.usuario}</div>
+          <div className="cambiar-rol-nombre">{usuario.usr_name}</div>
+          <div className="cambiar-rol-cuenta">{usuario.usr_login}</div>
         </div>
       </div>
       <div className="form-group">
