@@ -298,6 +298,42 @@ CREATE TABLE IF NOT EXISTS dawa.tb_notificacion (
     not_fecha           TIMESTAMP NOT NULL DEFAULT NOW()
 );
 
+CREATE TABLE dawa.tb_chat (
+    chat_id SERIAL PRIMARY KEY,
+
+    chat_estudiante_id INTEGER NOT NULL,
+
+    chat_titulo VARCHAR(150) NOT NULL DEFAULT 'Nuevo chat',
+
+    chat_fecha_creacion TIMESTAMP NOT NULL DEFAULT NOW(),
+
+    chat_fecha_actualizacion TIMESTAMP NOT NULL DEFAULT NOW(),
+
+    chat_estado BOOLEAN NOT NULL DEFAULT TRUE,
+
+    CONSTRAINT fk_chat_estudiante
+        FOREIGN KEY (chat_estudiante_id)
+        REFERENCES dawa.tb_estudiante(est_id)
+);
+
+CREATE TABLE dawa.tb_chat_mensaje (
+    mensaje_id SERIAL PRIMARY KEY,
+
+    mensaje_chat_id INTEGER NOT NULL,
+
+    mensaje_rol VARCHAR(20) NOT NULL
+        CHECK (mensaje_rol IN ('user', 'bot')),
+
+    mensaje_contenido TEXT NOT NULL,
+
+    mensaje_fecha TIMESTAMP NOT NULL DEFAULT NOW(),
+
+    CONSTRAINT fk_chat_mensaje
+        FOREIGN KEY (mensaje_chat_id)
+        REFERENCES dawa.tb_chat(chat_id)
+        ON DELETE CASCADE
+);
+
 -- Parámetros del sistema (regla de negocio: tiempo límite de cancelación)
 CREATE TABLE IF NOT EXISTS dawa.tb_parametro (
     prm_id              SERIAL PRIMARY KEY,
@@ -442,7 +478,7 @@ INSERT INTO dawa.tb_tutoria (tut_estudiante_id, tut_docente_id, tut_asignatura_i
 
 SELECT EXTRACT(ISODOW FROM TO_DATE('2026-07-10','YYYY-MM-DD'));
 
-SELECT * FROM dawa.tb_docente
+SELECT * FROM dawa.tb_docente;
 
 
 -- El horario de tutoría se vincula a una materia (asignatura)
@@ -517,3 +553,128 @@ ORDER BY ur.uro_id;
 
 
 UPDATE dawa.tb_user_rol SET uro_state = true WHERE uro_id = 2;
+
+CREATE TABLE IF NOT EXISTS dawa.tb_conocimiento_ia (
+
+    con_id SERIAL PRIMARY KEY,
+
+    -- Tipo de información almacenada
+    -- REGLAMENTO, MANUAL, POLITICA, FAQ
+    con_tipo VARCHAR(50) NOT NULL,
+
+    -- Nombre descriptivo del conocimiento
+    con_titulo VARCHAR(200) NOT NULL,
+
+    -- Pregunta asociada (principalmente para FAQ)
+    con_pregunta TEXT,
+
+    -- Respuesta autorizada que puede entregar la IA
+    con_respuesta TEXT NOT NULL,
+
+    -- Palabras que ayudan a localizar la información
+    con_palabras_clave TEXT,
+
+    -- Documento o fuente de donde proviene la información
+    con_fuente VARCHAR(200),
+
+    -- Control de estado
+    con_state BOOLEAN NOT NULL DEFAULT TRUE,
+
+
+    -- Auditoría
+    con_created_by VARCHAR(50),
+
+    con_created_date TIMESTAMP NOT NULL DEFAULT NOW(),
+
+    con_modified_by VARCHAR(50),
+
+    con_modified_date TIMESTAMP,
+
+    con_deleted_by VARCHAR(50),
+
+    con_deleted_date TIMESTAMP
+
+);
+INSERT INTO dawa.tb_conocimiento_ia
+(con_tipo, con_titulo, con_pregunta, con_respuesta, con_palabras_clave, con_fuente, con_created_by)
+VALUES
+
+(
+'FAQ',
+'Cancelar tutoría',
+'¿Cómo cancelo mi tutoría?',
+'Puedes cancelar una tutoría confirmada siempre que lo hagas con al menos 24 horas de anticipación. También puedes hacerlo desde el asistente virtual.',
+'cancelar,tutoria,cancelacion,anular',
+'Reglamento de Tutorías',
+'system'
+),
+
+(
+'FAQ',
+'Inasistencia',
+'¿Qué pasa si no asisto a una tutoría?',
+'La tutoría quedará registrada como "No asistida" en tu historial. Tres inasistencias consecutivas pueden generar la suspensión temporal del servicio de tutorías.',
+'inasistencia,no asistir,falta,ausencia',
+'Política Institucional',
+'system'
+),
+
+(
+'FAQ',
+'Confirmación de tutoría',
+'¿Cómo sé si mi tutoría fue confirmada?',
+'Recibirás una notificación dentro del sistema cuando el docente confirme tu solicitud. También puedes revisar el estado desde el historial de tutorías.',
+'confirmada,estado,tutoria,notificacion',
+'Manual del Estudiante',
+'system'
+),
+
+(
+'FAQ',
+'Cantidad de tutorías',
+'¿Cuántas tutorías puedo solicitar?',
+'No existe un límite fijo, aunque se recomienda no exceder tres tutorías por asignatura al mes.',
+'limite,cantidad,tutorias,maximo',
+'Reglamento',
+'system'
+),
+
+(
+'FAQ',
+'Horarios de tutoría',
+'¿En qué horarios están disponibles las tutorías?',
+'Los horarios dependen de la disponibilidad de cada docente y pueden consultarse al momento de realizar una solicitud.',
+'horarios,disponibilidad,horario,tutoria',
+'Manual del Estudiante',
+'system'
+),
+
+(
+'REGLAMENTO',
+'Reglamento general',
+NULL,
+'Las solicitudes deben realizarse con al menos 48 horas de anticipación. El docente dispone de hasta 24 horas para aceptar o rechazar la solicitud.',
+'reglamento,normas,anticipacion,48 horas',
+'Reglamento de Tutorías',
+'system'
+),
+
+(
+'MANUAL',
+'Uso del sistema',
+NULL,
+'Ingresa con tus credenciales institucionales y utiliza el módulo "Solicitar tutoría" para registrar una nueva solicitud.',
+'manual,sistema,credenciales,login',
+'Manual del Estudiante',
+'system'
+),
+
+(
+'POLITICA',
+'Canales de atención',
+NULL,
+'Los estudiantes pueden comunicarse mediante el sistema de tutorías, el correo institucional o directamente en coordinación académica. El horario de atención es de lunes a viernes de 08:00 a 17:00.',
+'correo,contacto,coordinacion,horario,atencion',
+'Política Institucional',
+'system'
+);

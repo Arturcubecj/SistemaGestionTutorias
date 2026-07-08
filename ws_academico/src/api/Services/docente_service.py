@@ -12,12 +12,22 @@ class DocenteService(Resource):
     @Middleware.validateToken()
     def get():
         try:
-            #Obtener el Id desde la ruta
-            p_id = request.args.get('doc_id')
-            if p_id:
-                resultado = DocenteComponent.getDocenteById(int(p_id))
-            else: #Quiere todos los registros
-                resultado = DocenteComponent.getAllDocentes()
+            # Buscar docentes por asignatura
+            nombre = request.args.get("nombre")
+
+            if nombre:
+
+                resultado = DocenteComponent.getDocentesByAsignatura(nombre)
+
+            else:
+
+                # Obtener el Id desde la ruta
+                p_id = request.args.get("doc_id")
+
+                if p_id:
+                    resultado = DocenteComponent.getDocenteById(int(p_id))
+                else:
+                    resultado = DocenteComponent.getAllDocentes()
 
             if resultado['result']:
                 if resultado['data'] is not None:

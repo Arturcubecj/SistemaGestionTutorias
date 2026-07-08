@@ -12,17 +12,38 @@ class HorarioService(Resource):
     @Middleware.validateToken()
     def get():
         try:
-            #Obtener el Id desde la ruta
+            # Obtener parámetros de búsqueda
+
             p_id = request.args.get('hor_id')
+
+            p_docente = request.args.get('docente')
+
+
             if p_id:
-                resultado = HorarioComponent.getHorarioById(int(p_id))
-            else: #Quiere todos los registros (con filtros opcionales)
+
+                resultado = HorarioComponent.getHorarioById(
+                    int(p_id)
+                )
+
+
+            elif p_docente:
+
+                resultado = HorarioComponent.getHorariosByDocente(
+                    p_docente
+                )
+
+
+            else:
+
                 filtros = {
                     'hor_docente_id': request.args.get('hor_docente_id'),
                     'hor_asignatura_id': request.args.get('hor_asignatura_id'),
                     'disponibles': request.args.get('disponibles'),
                 }
-                resultado = HorarioComponent.getAllHorarios(filtros)
+
+                resultado = HorarioComponent.getAllHorarios(
+                    filtros
+                )
 
             if resultado['result']:
                 if resultado['data'] is not None:

@@ -17,3 +17,10 @@ build/
 .DS_Store
 .vscode/
 .idea/
+
+# Logs
+*.log
+**/LOGS/*.log
+
+# Python
+*.pyo

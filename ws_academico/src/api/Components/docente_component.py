@@ -173,3 +173,49 @@ class DocenteComponent:
             message = "Error al eliminar docente: " + str(err)
 
         return internal_response(result, data, message)
+    
+
+
+    @staticmethod
+    def getDocentesByAsignatura(nombre_asignatura):
+
+        result = False
+        data = None
+        message = None
+
+        try:
+
+            sql = """
+                SELECT DISTINCT
+                    d.doc_id,
+                    CONCAT(d.doc_nombres, ' ', d.doc_apellidos) AS docente
+                FROM dawa.tb_docente d
+                INNER JOIN dawa.tb_paralelo p
+                    ON p.par_docente_id = d.doc_id
+                INNER JOIN dawa.tb_asignatura a
+                    ON a.asi_id = p.par_asignatura_id
+                WHERE LOWER(a.asi_name) LIKE LOWER(%s)
+                AND d.doc_state = TRUE
+                AND a.asi_state = TRUE
+                ORDER BY docente;
+            """
+
+            record = ('%' + nombre_asignatura + '%',)
+
+            result_query = DataBaseHandle.getRecords(sql, 1, record)
+
+            if result_query["result"]:
+
+                result = True
+
+                data = result_query["data"]
+
+                # Asegurar que siempre sea lista
+                if isinstance(data, dict):
+                    data = [data]
+
+        except Exception as err:
+            HandleLogs.write_error(str(err))
+            message = str(err)
+
+        return internal_response(result, data, message)

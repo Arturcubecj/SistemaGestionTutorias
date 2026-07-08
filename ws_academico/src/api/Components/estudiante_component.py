@@ -82,7 +82,17 @@ class EstudianteComponent:
                   VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s);
                   """
             #Construimos los parametros
-            record = (p_data.get('est_user_id'), p_data['est_cedula'], p_data['est_nombres'], p_data['est_apellidos'], p_data['est_correo'], p_data.get('est_telefono'), p_data['est_carrera_id'], p_data.get('est_nivel'), p_data['est_created_by'])
+            record = (
+    None,  # est_user_id SIEMPRE NULL al crear
+    p_data['est_cedula'],
+    p_data['est_nombres'],
+    p_data['est_apellidos'],
+    p_data['est_correo'],
+    p_data.get('est_telefono'),
+    p_data['est_carrera_id'],
+    p_data.get('est_nivel'),
+    p_data['est_created_by']
+)
 
             result_query = DataBaseHandle.ExecuteNonQuery(sql, record)
 
@@ -98,6 +108,18 @@ class EstudianteComponent:
 
         return internal_response(result, data, message)
 
+    @staticmethod
+    def linkEstudianteUsuario(est_id, usr_id, modified_by):
+        sql = """
+            UPDATE dawa.tb_estudiante
+            SET est_user_id = %s,
+                est_modified_by = %s,
+                est_modified_date = %s
+            WHERE est_id = %s;
+        """
+
+        record = (usr_id, modified_by, datetime.now(), est_id)
+        return DataBaseHandle.ExecuteNonQuery(sql, record)
     @staticmethod
     def updateEstudiante(p_data):
 
@@ -161,3 +183,5 @@ class EstudianteComponent:
             message = "Error al eliminar estudiante: " + str(err)
 
         return internal_response(result, data, message)
+
+    
