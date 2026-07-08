@@ -31,7 +31,7 @@ if __name__ == '__main__':
         HandleLogs.write_log("Servicio Iniciado")
         port_os = int(os.environ.get('PORT', 1003))
         #Ejecutar el servidor escuchando metodos http
-        app.run(debug=True, host='0.0.0.0', port=port_os, threaded=True)
+        app.run(debug=False, host='0.0.0.0', port=port_os, threaded=True)
 
     except Exception as err:
         HandleLogs.write_error(err)

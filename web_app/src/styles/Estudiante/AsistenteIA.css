@@ -1,0 +1,323 @@
+/* =========================================================
+   LAYOUT GENERAL IA
+========================================================= */
+
+.chatbot-ia-layout {
+  display: flex;
+  height: calc(100vh - 140px);
+  max-height: calc(100vh - 140px);
+  background: #f8fafc;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid #e5e7eb;
+}
+
+/* =========================================================
+   SIDEBAR (HISTORIAL CHAT)
+========================================================= */
+
+.chatbot-ia-sidebar {
+  width: 260px;
+  background: #0f172a;
+  color: white;
+
+  display: flex;
+  flex-direction: column;
+  padding: 12px;
+  gap: 10px;
+
+  border-right: 1px solid rgba(255,255,255,0.08);
+
+  /* ANIMACIÓN SUAVE */
+  transition: width 0.3s ease, padding 0.3s ease;
+  overflow: hidden;
+}
+
+/* COLAPSADO */
+.chatbot-ia-sidebar.collapsed {
+  width: 70px;
+  padding: 12px 6px;
+}
+
+/* =========================================================
+   BOTÓN TOGGLE
+========================================================= */
+
+.chatbot-ia-toggle {
+  background: none;
+  border: none;
+  color: white;
+  font-size: 18px;
+
+  cursor: pointer;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  padding: 8px;
+  border-radius: 8px;
+
+  transition: background 0.2s;
+}
+
+.chatbot-ia-toggle:hover {
+  background: rgba(255,255,255,0.08);
+}
+
+/* =========================================================
+   BOTÓN NUEVO CHAT
+========================================================= */
+
+.chatbot-ia-new-chat {
+  background: #2563eb;
+  border: none;
+  padding: 10px;
+
+  color: white;
+  border-radius: 8px;
+
+  cursor: pointer;
+  font-weight: 600;
+
+  transition: 0.2s;
+  white-space: nowrap;
+}
+
+.chatbot-ia-new-chat:hover {
+  background: #1d4ed8;
+}
+
+/* =========================================================
+   LISTA DE CHATS
+========================================================= */
+
+.chatbot-ia-chat-list {
+  flex: 1;
+  overflow-y: auto;
+
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+
+  padding-right: 4px;
+}
+
+/* scroll */
+.chatbot-ia-chat-list::-webkit-scrollbar {
+  width: 5px;
+}
+
+.chatbot-ia-chat-list::-webkit-scrollbar-thumb {
+  background: #334155;
+  border-radius: 10px;
+}
+
+/* item */
+.chatbot-ia-chat-item {
+  padding: 10px;
+  border-radius: 8px;
+
+  cursor: pointer;
+
+  background: rgba(255,255,255,0.06);
+  font-size: 13px;
+
+  transition: 0.2s;
+
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.chatbot-ia-chat-item:hover {
+  background: rgba(255,255,255,0.12);
+}
+
+.chatbot-ia-chat-item.active {
+  background: #2563eb;
+}
+
+/* =========================================================
+   ÁREA PRINCIPAL
+========================================================= */
+
+.chatbot-ia-main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  background: white;
+  min-width: 0;
+}
+
+/* =========================================================
+   HEADER
+========================================================= */
+
+.chatbot-ia-header {
+  padding: 14px 16px;
+  background: #111827;
+  color: white;
+  flex-shrink: 0;
+}
+
+.chatbot-ia-header h2 {
+  margin: 0;
+  font-size: 16px;
+}
+
+.chatbot-ia-header p {
+  margin: 0;
+  font-size: 12px;
+  opacity: 0.7;
+}
+
+/* =========================================================
+   CHAT BOX (SCROLL REAL)
+========================================================= */
+
+.chatbot-ia-chat-box {
+  flex: 1;
+  overflow-y: auto;
+
+  padding: 16px;
+  background: #f9fafb;
+
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* scrollbar */
+.chatbot-ia-chat-box::-webkit-scrollbar {
+  width: 6px;
+}
+
+.chatbot-ia-chat-box::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 10px;
+}
+
+/* empty */
+.chatbot-ia-empty {
+  text-align: center;
+  color: #94a3b8;
+  margin-top: 40px;
+  font-size: 14px;
+}
+
+/* =========================================================
+   MENSAJES
+========================================================= */
+
+.chatbot-ia-message {
+  display: flex;
+}
+
+.chatbot-ia-message.user {
+  justify-content: flex-end;
+}
+
+.chatbot-ia-message.bot {
+  justify-content: flex-start;
+}
+
+/* burbujas */
+.chatbot-ia-bubble {
+  max-width: 70%;
+  padding: 10px 14px;
+
+  border-radius: 14px;
+
+  font-size: 14px;
+  line-height: 1.4;
+
+  word-wrap: break-word;
+}
+
+/* usuario */
+.chatbot-ia-message.user .chatbot-ia-bubble {
+  background: #2563eb;
+  color: white;
+  border-bottom-right-radius: 4px;
+}
+
+/* bot */
+.chatbot-ia-message.bot .chatbot-ia-bubble {
+  background: white;
+  color: #111827;
+
+  border: 1px solid #e5e7eb;
+  border-bottom-left-radius: 4px;
+}
+
+/* typing */
+.typing {
+  font-style: italic;
+  opacity: 0.7;
+}
+
+/* =========================================================
+   INPUT
+========================================================= */
+
+.chatbot-ia-input-container {
+  display: flex;
+  gap: 10px;
+
+  padding: 10px;
+  border-top: 1px solid #e5e7eb;
+
+  background: white;
+
+  flex-shrink: 0;
+}
+
+.chatbot-ia-input-container input {
+  flex: 1;
+
+  padding: 10px 12px;
+
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+
+  outline: none;
+  font-size: 14px;
+}
+
+.chatbot-ia-input-container input:focus {
+  border-color: #2563eb;
+}
+
+.chatbot-ia-input-container button {
+  padding: 10px 14px;
+
+  border: none;
+  border-radius: 8px;
+
+  background: #2563eb;
+  color: white;
+
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.chatbot-ia-input-container button:hover {
+  background: #1d4ed8;
+}
+
+.chatbot-ia-input-container button:disabled {
+  background: #94a3b8;
+  cursor: not-allowed;
+}
+
+/* =========================================================
+   MEJORA: OCULTAR TEXTO EN SIDEBAR COLAPSADO
+========================================================= */
+
+.chatbot-ia-sidebar.collapsed .chatbot-ia-new-chat,
+.chatbot-ia-sidebar.collapsed .chatbot-ia-chat-item {
+  font-size: 0;
+  padding: 12px 0;
+  text-align: center;
+}

@@ -25,7 +25,8 @@ import '../styles/Coordinador/docentes.css';
 import '../styles/Coordinador/estudiantes.css';
 import '../styles/Coordinador/tutorias.css';
 import '../styles/Coordinador/reportes.css';
-import '../styles/Coordinador/asistenteia.css';
+//import '../styles/Coordinador/asistenteia.css';
+import '../styles/Estudiante/AsistenteIA.css';
 import 'bootstrap-icons/font/bootstrap-icons.css';
 
 export default function MyApp({ Component, pageProps }: AppProps) {

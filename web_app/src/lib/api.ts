@@ -350,6 +350,14 @@ export const eliminarParalelo = (id: number) => crudEliminar('paralelo', 'par', 
 const WS_TUTORIAS =
   process.env.NEXT_PUBLIC_WS_TUTORIAS || 'http://localhost:1003';
 
+
+// ============================================================================
+// ws_chatbot (puerto 1004)
+// ============================================================================
+
+const WS_CHATBOT =
+  process.env.NEXT_PUBLIC_WS_CHATBOT || 'http://localhost:5001';
+
 // Cliente HTTP genérico hacia ws_tutorias, con el token en el header tokenapp.
 export async function apiTutorias(
   path: string,
@@ -576,4 +584,86 @@ export async function quitarRolUsuario(uroId: number): Promise<ApiResponse> {
     method: 'DELETE',
     body: { uro_id: uroId, uro_deleted_by: usuarioActual() },
   });
+}
+
+//AGREGO DEL CHAT BOT
+export async function apiChatbot(
+  path: string,
+  options: { method?: string; body?: any } = {}
+): Promise<ApiResponse> {
+
+  const { method = "GET", body } = options;
+
+  const headers: Record<string, string> = {
+    "Content-Type": "application/json",
+  };
+
+  const token = getToken();
+
+  if (token) headers["tokenapp"] = token;
+
+  let res: Response;
+
+  try {
+    res = await fetch(`${WS_CHATBOT}${path}`, {
+      method,
+      headers,
+      body: body ? JSON.stringify(body) : undefined,
+    });
+  } catch {
+    return {
+      result: false,
+      message: "No se pudo conectar con el chatbot.",
+      data: null,
+      status_code: 0,
+    };
+  }
+
+  const json = await res.json();
+
+  return json;
+}
+
+export async function enviarMensajeIA(
+  message: string,
+  chatId: number | null
+) {
+  const perfil = getPerfil();
+
+  const token = getToken();
+
+  return apiChatbot("/chat", {
+    method: "POST",
+    body: {
+      user_id: perfil?.est_id || perfil?.doc_id,
+      chat_id: chatId,
+      message,
+      token,
+    },
+  });
+}
+
+// ================================
+// HISTORIAL CHATBOT
+// ================================
+
+export async function obtenerHistorialChats(
+  estudianteId: number
+) {
+
+  return apiChatbot(
+    `/chat/historial/${estudianteId}`
+  );
+
+}
+
+
+export async function obtenerMensajesChat(
+  chatId: number
+) {
+
+  return apiChatbot(
+    `/chat/mensajes/${chatId}`
+  );
+
 }

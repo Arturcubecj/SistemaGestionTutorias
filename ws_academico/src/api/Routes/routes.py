@@ -8,7 +8,7 @@ from ..Services.paralelo_service import ParaleloService
 from ..Services.horario_service import HorarioService
 from ..Services.dashboard_service import DashboardService
 from ..Services.reporte_service import ReporteService
-
+from ..Services.conocimiento_service import ConocimientoService
 def load_routes(api):
     # ADM-R01: Gestión de facultades
     api.add_resource(FacultadService, '/academico/facultad')
@@ -30,3 +30,5 @@ def load_routes(api):
     api.add_resource(DashboardService, '/academico/dashboard')
     # ADM-R10: Reporte de docentes, estudiantes y tutorías
     api.add_resource(ReporteService, '/academico/reporte')
+    # IA-R06: Base de conocimiento institucional
+    api.add_resource(ConocimientoService, '/ia/conocimiento')

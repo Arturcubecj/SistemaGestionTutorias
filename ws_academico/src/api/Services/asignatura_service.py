@@ -14,9 +14,21 @@ class AsignaturaService(Resource):
         try:
             #Obtener el Id desde la ruta
             p_id = request.args.get('asi_id')
+            p_nombre = request.args.get('nombre')
             if p_id:
-                resultado = AsignaturaComponent.getAsignaturaById(int(p_id))
-            else: #Quiere todos los registros
+
+                resultado = AsignaturaComponent.getAsignaturaById(
+                    int(p_id)
+                )
+
+            elif p_nombre:
+
+                resultado = AsignaturaComponent.getDocentesByAsignatura(
+                    p_nombre
+                )
+
+            else:
+
                 resultado = AsignaturaComponent.getAllAsignaturas()
 
             if resultado['result']:

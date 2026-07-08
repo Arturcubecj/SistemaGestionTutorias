@@ -6,6 +6,7 @@ import FormularioSolicitud from '../../components/estudiante/FormularioTutoria';
 import Historial from '../../components/estudiante/Historial';
 import Reportes from '../../components/estudiante/Reportes';
 import Calendario from '../../components/estudiante/Calendario';
+import AsistenteIA from '../../components/estudiante/AsistenteIA';
 import {
   obtenerTutorias, crearSolicitudTutoria, cambiarEstadoTutoria,
   getPerfil, estadoBonito,
@@ -38,7 +39,9 @@ export default function EstudianteDashboard() {
   const [cargando, setCargando] = useState<boolean>(true);
   const [error, setError] = useState<string>('');
 
-  const perfil = typeof window !== 'undefined' ? getPerfil() : null;
+  //const perfil = typeof window !== 'undefined' ? getPerfil() : null;
+  //const estudianteId = perfil?.est_id || null;
+  const [perfil, setPerfil] = useState<any>(null);
   const estudianteId = perfil?.est_id || null;
 
   const cargarTutorias = useCallback(async () => {
@@ -58,8 +61,19 @@ export default function EstudianteDashboard() {
 
   useEffect(() => {
     const savedRole = localStorage.getItem('role');
-    if (savedRole) setRol(savedRole);
+
+    if (savedRole) {
+      setRol(savedRole);
+    }
+
+    const datosPerfil = getPerfil();
+
+    if (datosPerfil) {
+      setPerfil(datosPerfil);
+    }
+
     cargarTutorias();
+
   }, [cargarTutorias]);
 
   const menuEstudianteEstructurado = [
@@ -67,7 +81,7 @@ export default function EstudianteDashboard() {
       categoria: 'GENERAL',
       items: [
         { nombre: 'Inicio', ruta: '#', icono: 'bi-house-door', accion: () => setVistaActual('inicio') },
-        { nombre: 'Asistente IA', ruta: '/dashboards/estudiante/ia', icono: 'bi-cpu' },
+        { nombre: 'Asistente IA', ruta: '#', icono: 'bi-cpu', accion: () => setVistaActual('ia') },
       ],
     },
     {
@@ -154,6 +168,7 @@ export default function EstudianteDashboard() {
           )}
           {vistaActual === 'reportes' && <Reportes solicitudes={listaSolicitudes} />}
           {vistaActual === 'calendario' && <Calendario solicitudes={listaSolicitudes} />}
+          {vistaActual === 'ia' && <AsistenteIA />}
         </main>
       </div>
 

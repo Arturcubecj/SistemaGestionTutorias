@@ -178,3 +178,85 @@ class HorarioComponent:
             message = "Error al eliminar horario: " + str(err)
 
         return internal_response(result, data, message)
+
+
+
+
+    @staticmethod
+    def getHorariosByDocente(nombre_docente):
+
+        result = False
+        data = None
+        message = None
+
+        try:
+
+            sql = """
+                SELECT
+                    d.doc_nombres || ' ' || d.doc_apellidos AS docente,
+                    a.asi_name AS asignatura,
+                    h.hor_dia_semana,
+                    h.hor_hora_inicio,
+                    h.hor_hora_fin,
+                    h.hor_modalidad
+
+                FROM dawa.tb_horario h
+
+                INNER JOIN dawa.tb_docente d
+                    ON h.hor_docente_id = d.doc_id
+
+                INNER JOIN dawa.tb_asignatura a
+                    ON h.hor_asignatura_id = a.asi_id
+
+                WHERE LOWER(
+                    d.doc_nombres || ' ' || d.doc_apellidos
+                )
+                LIKE LOWER(%s)
+
+                AND h.hor_state = TRUE
+                AND d.doc_state = TRUE
+                AND a.asi_state = TRUE
+
+                ORDER BY 
+                    h.hor_dia_semana,
+                    h.hor_hora_inicio;
+            """
+
+
+            record = (
+                "%" + nombre_docente + "%",
+            )
+
+
+            result_query = DataBaseHandle.getRecords(
+                sql,
+                1,
+                record
+            )
+
+
+            if result_query["result"]:
+
+                result = True
+                data = result_query["data"]
+
+            else:
+
+                message = result_query["message"]
+
+
+        except Exception as err:
+
+            HandleLogs.write_error(
+                "Error al consultar horario docente: "
+                + str(err)
+            )
+
+            message = str(err)
+
+
+        return internal_response(
+            result,
+            data,
+            message
+        )

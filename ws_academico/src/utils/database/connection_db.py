@@ -7,14 +7,25 @@ from ..general.config import Parametros
 from ..general.logs import HandleLogs
 from ..general.response import internal_response
 
-
+"""
 def conn_db():
     return psycopg2.connect(host=Parametros.db_host,
                             port=int(Parametros.db_port),
                             user=Parametros.db_user,
                             password=Parametros.db_pass,
                             database=Parametros.db_name,
-                            cursor_factory=RealDictCursor)
+                            cursor_factory=RealDictCursor)"""
+
+def conn_db():
+    return psycopg2.connect(
+        host=Parametros.db_host,
+        port=int(Parametros.db_port),
+        user=Parametros.db_user,
+        password=Parametros.db_pass,
+        database=Parametros.db_name,
+        cursor_factory=RealDictCursor,
+        options='-c client_encoding=UTF8'
+    )
 
 class DataBaseHandle:
     # Nuestros Metodos para ejecutar sentencias.

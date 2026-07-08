@@ -2,7 +2,7 @@
 -- PostgreSQL database dump
 --
 
-\restrict Qwje99fjtyGXn87aEYcXP8tlb6fdG89MAGg5Y1ef8FaJ9ROkaaqm2cfMhjUa3uu
+\restrict Eia9f1avJeJyafGdTeBcAId9b1axraNnJpT1QFrras8D8wdJqKrg8Fq16JM7BXw
 
 -- Dumped from database version 18.4
 -- Dumped by pg_dump version 18.4
@@ -195,6 +195,128 @@ ALTER SEQUENCE dawa.tb_carrera_car_id_seq OWNER TO postgres;
 --
 
 ALTER SEQUENCE dawa.tb_carrera_car_id_seq OWNED BY dawa.tb_carrera.car_id;
+
+
+--
+-- Name: tb_chat; Type: TABLE; Schema: dawa; Owner: postgres
+--
+
+CREATE TABLE dawa.tb_chat (
+    chat_id integer NOT NULL,
+    chat_estudiante_id integer NOT NULL,
+    chat_titulo character varying(150) DEFAULT 'Nuevo chat'::character varying NOT NULL,
+    chat_fecha_creacion timestamp without time zone DEFAULT now() NOT NULL,
+    chat_fecha_actualizacion timestamp without time zone DEFAULT now() NOT NULL,
+    chat_estado boolean DEFAULT true NOT NULL
+);
+
+
+ALTER TABLE dawa.tb_chat OWNER TO postgres;
+
+--
+-- Name: tb_chat_chat_id_seq; Type: SEQUENCE; Schema: dawa; Owner: postgres
+--
+
+CREATE SEQUENCE dawa.tb_chat_chat_id_seq
+    AS integer
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+ALTER SEQUENCE dawa.tb_chat_chat_id_seq OWNER TO postgres;
+
+--
+-- Name: tb_chat_chat_id_seq; Type: SEQUENCE OWNED BY; Schema: dawa; Owner: postgres
+--
+
+ALTER SEQUENCE dawa.tb_chat_chat_id_seq OWNED BY dawa.tb_chat.chat_id;
+
+
+--
+-- Name: tb_chat_mensaje; Type: TABLE; Schema: dawa; Owner: postgres
+--
+
+CREATE TABLE dawa.tb_chat_mensaje (
+    mensaje_id integer NOT NULL,
+    mensaje_chat_id integer NOT NULL,
+    mensaje_rol character varying(20) NOT NULL,
+    mensaje_contenido text NOT NULL,
+    mensaje_fecha timestamp without time zone DEFAULT now() NOT NULL,
+    CONSTRAINT tb_chat_mensaje_mensaje_rol_check CHECK (((mensaje_rol)::text = ANY ((ARRAY['user'::character varying, 'bot'::character varying])::text[])))
+);
+
+
+ALTER TABLE dawa.tb_chat_mensaje OWNER TO postgres;
+
+--
+-- Name: tb_chat_mensaje_mensaje_id_seq; Type: SEQUENCE; Schema: dawa; Owner: postgres
+--
+
+CREATE SEQUENCE dawa.tb_chat_mensaje_mensaje_id_seq
+    AS integer
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+ALTER SEQUENCE dawa.tb_chat_mensaje_mensaje_id_seq OWNER TO postgres;
+
+--
+-- Name: tb_chat_mensaje_mensaje_id_seq; Type: SEQUENCE OWNED BY; Schema: dawa; Owner: postgres
+--
+
+ALTER SEQUENCE dawa.tb_chat_mensaje_mensaje_id_seq OWNED BY dawa.tb_chat_mensaje.mensaje_id;
+
+
+--
+-- Name: tb_conocimiento_ia; Type: TABLE; Schema: dawa; Owner: postgres
+--
+
+CREATE TABLE dawa.tb_conocimiento_ia (
+    con_id integer NOT NULL,
+    con_tipo character varying(50) NOT NULL,
+    con_titulo character varying(200) NOT NULL,
+    con_pregunta text,
+    con_respuesta text NOT NULL,
+    con_palabras_clave text,
+    con_fuente character varying(200),
+    con_state boolean DEFAULT true NOT NULL,
+    con_created_by character varying(50),
+    con_created_date timestamp without time zone DEFAULT now() NOT NULL,
+    con_modified_by character varying(50),
+    con_modified_date timestamp without time zone,
+    con_deleted_by character varying(50),
+    con_deleted_date timestamp without time zone
+);
+
+
+ALTER TABLE dawa.tb_conocimiento_ia OWNER TO postgres;
+
+--
+-- Name: tb_conocimiento_ia_con_id_seq; Type: SEQUENCE; Schema: dawa; Owner: postgres
+--
+
+CREATE SEQUENCE dawa.tb_conocimiento_ia_con_id_seq
+    AS integer
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+ALTER SEQUENCE dawa.tb_conocimiento_ia_con_id_seq OWNER TO postgres;
+
+--
+-- Name: tb_conocimiento_ia_con_id_seq; Type: SEQUENCE OWNED BY; Schema: dawa; Owner: postgres
+--
+
+ALTER SEQUENCE dawa.tb_conocimiento_ia_con_id_seq OWNED BY dawa.tb_conocimiento_ia.con_id;
 
 
 --
@@ -915,6 +1037,27 @@ ALTER TABLE ONLY dawa.tb_carrera ALTER COLUMN car_id SET DEFAULT nextval('dawa.t
 
 
 --
+-- Name: tb_chat chat_id; Type: DEFAULT; Schema: dawa; Owner: postgres
+--
+
+ALTER TABLE ONLY dawa.tb_chat ALTER COLUMN chat_id SET DEFAULT nextval('dawa.tb_chat_chat_id_seq'::regclass);
+
+
+--
+-- Name: tb_chat_mensaje mensaje_id; Type: DEFAULT; Schema: dawa; Owner: postgres
+--
+
+ALTER TABLE ONLY dawa.tb_chat_mensaje ALTER COLUMN mensaje_id SET DEFAULT nextval('dawa.tb_chat_mensaje_mensaje_id_seq'::regclass);
+
+
+--
+-- Name: tb_conocimiento_ia con_id; Type: DEFAULT; Schema: dawa; Owner: postgres
+--
+
+ALTER TABLE ONLY dawa.tb_conocimiento_ia ALTER COLUMN con_id SET DEFAULT nextval('dawa.tb_conocimiento_ia_con_id_seq'::regclass);
+
+
+--
 -- Name: tb_docente doc_id; Type: DEFAULT; Schema: dawa; Owner: postgres
 --
 
@@ -1372,6 +1515,38 @@ COPY dawa.tb_carrera (car_id, car_name, car_description, car_facultad_id, car_st
 
 
 --
+-- Data for Name: tb_chat; Type: TABLE DATA; Schema: dawa; Owner: postgres
+--
+
+COPY dawa.tb_chat (chat_id, chat_estudiante_id, chat_titulo, chat_fecha_creacion, chat_fecha_actualizacion, chat_estado) FROM stdin;
+\.
+
+
+--
+-- Data for Name: tb_chat_mensaje; Type: TABLE DATA; Schema: dawa; Owner: postgres
+--
+
+COPY dawa.tb_chat_mensaje (mensaje_id, mensaje_chat_id, mensaje_rol, mensaje_contenido, mensaje_fecha) FROM stdin;
+\.
+
+
+--
+-- Data for Name: tb_conocimiento_ia; Type: TABLE DATA; Schema: dawa; Owner: postgres
+--
+
+COPY dawa.tb_conocimiento_ia (con_id, con_tipo, con_titulo, con_pregunta, con_respuesta, con_palabras_clave, con_fuente, con_state, con_created_by, con_created_date, con_modified_by, con_modified_date, con_deleted_by, con_deleted_date) FROM stdin;
+1	FAQ	Cancelar tutoría	¿Cómo cancelo mi tutoría?	Puedes cancelar una tutoría confirmada siempre que lo hagas con al menos 24 horas de anticipación. También puedes hacerlo desde el asistente virtual.	cancelar,tutoria,cancelacion,anular	Reglamento de Tutorías	t	system	2026-07-08 18:20:50.467285	\N	\N	\N	\N
+2	FAQ	Inasistencia	¿Qué pasa si no asisto a una tutoría?	La tutoría quedará registrada como "No asistida" en tu historial. Tres inasistencias consecutivas pueden generar la suspensión temporal del servicio de tutorías.	inasistencia,no asistir,falta,ausencia	Política Institucional	t	system	2026-07-08 18:20:50.467285	\N	\N	\N	\N
+3	FAQ	Confirmación de tutoría	¿Cómo sé si mi tutoría fue confirmada?	Recibirás una notificación dentro del sistema cuando el docente confirme tu solicitud. También puedes revisar el estado desde el historial de tutorías.	confirmada,estado,tutoria,notificacion	Manual del Estudiante	t	system	2026-07-08 18:20:50.467285	\N	\N	\N	\N
+4	FAQ	Cantidad de tutorías	¿Cuántas tutorías puedo solicitar?	No existe un límite fijo, aunque se recomienda no exceder tres tutorías por asignatura al mes.	limite,cantidad,tutorias,maximo	Reglamento	t	system	2026-07-08 18:20:50.467285	\N	\N	\N	\N
+5	FAQ	Horarios de tutoría	¿En qué horarios están disponibles las tutorías?	Los horarios dependen de la disponibilidad de cada docente y pueden consultarse al momento de realizar una solicitud.	horarios,disponibilidad,horario,tutoria	Manual del Estudiante	t	system	2026-07-08 18:20:50.467285	\N	\N	\N	\N
+6	REGLAMENTO	Reglamento general	\N	Las solicitudes deben realizarse con al menos 48 horas de anticipación. El docente dispone de hasta 24 horas para aceptar o rechazar la solicitud.	reglamento,normas,anticipacion,48 horas	Reglamento de Tutorías	t	system	2026-07-08 18:20:50.467285	\N	\N	\N	\N
+7	MANUAL	Uso del sistema	\N	Ingresa con tus credenciales institucionales y utiliza el módulo "Solicitar tutoría" para registrar una nueva solicitud.	manual,sistema,credenciales,login	Manual del Estudiante	t	system	2026-07-08 18:20:50.467285	\N	\N	\N	\N
+8	POLITICA	Canales de atención	\N	Los estudiantes pueden comunicarse mediante el sistema de tutorías, el correo institucional o directamente en coordinación académica. El horario de atención es de lunes a viernes de 08:00 a 17:00.	correo,contacto,coordinacion,horario,atencion	Política Institucional	t	system	2026-07-08 18:20:50.467285	\N	\N	\N	\N
+\.
+
+
+--
 -- Data for Name: tb_docente; Type: TABLE DATA; Schema: dawa; Owner: postgres
 --
 
@@ -1818,6 +1993,27 @@ SELECT pg_catalog.setval('dawa.tb_carrera_car_id_seq', 5, true);
 
 
 --
+-- Name: tb_chat_chat_id_seq; Type: SEQUENCE SET; Schema: dawa; Owner: postgres
+--
+
+SELECT pg_catalog.setval('dawa.tb_chat_chat_id_seq', 1, false);
+
+
+--
+-- Name: tb_chat_mensaje_mensaje_id_seq; Type: SEQUENCE SET; Schema: dawa; Owner: postgres
+--
+
+SELECT pg_catalog.setval('dawa.tb_chat_mensaje_mensaje_id_seq', 1, false);
+
+
+--
+-- Name: tb_conocimiento_ia_con_id_seq; Type: SEQUENCE SET; Schema: dawa; Owner: postgres
+--
+
+SELECT pg_catalog.setval('dawa.tb_conocimiento_ia_con_id_seq', 8, true);
+
+
+--
 -- Name: tb_docente_doc_id_seq; Type: SEQUENCE SET; Schema: dawa; Owner: postgres
 --
 
@@ -1863,7 +2059,7 @@ SELECT pg_catalog.setval('dawa.tb_paralelo_par_id_seq', 10, true);
 -- Name: tb_parametro_prm_id_seq; Type: SEQUENCE SET; Schema: dawa; Owner: postgres
 --
 
-SELECT pg_catalog.setval('dawa.tb_parametro_prm_id_seq', 1, true);
+SELECT pg_catalog.setval('dawa.tb_parametro_prm_id_seq', 2, true);
 
 
 --
@@ -1959,6 +2155,30 @@ ALTER TABLE ONLY dawa.tb_bitacora
 
 ALTER TABLE ONLY dawa.tb_carrera
     ADD CONSTRAINT tb_carrera_pkey PRIMARY KEY (car_id);
+
+
+--
+-- Name: tb_chat_mensaje tb_chat_mensaje_pkey; Type: CONSTRAINT; Schema: dawa; Owner: postgres
+--
+
+ALTER TABLE ONLY dawa.tb_chat_mensaje
+    ADD CONSTRAINT tb_chat_mensaje_pkey PRIMARY KEY (mensaje_id);
+
+
+--
+-- Name: tb_chat tb_chat_pkey; Type: CONSTRAINT; Schema: dawa; Owner: postgres
+--
+
+ALTER TABLE ONLY dawa.tb_chat
+    ADD CONSTRAINT tb_chat_pkey PRIMARY KEY (chat_id);
+
+
+--
+-- Name: tb_conocimiento_ia tb_conocimiento_ia_pkey; Type: CONSTRAINT; Schema: dawa; Owner: postgres
+--
+
+ALTER TABLE ONLY dawa.tb_conocimiento_ia
+    ADD CONSTRAINT tb_conocimiento_ia_pkey PRIMARY KEY (con_id);
 
 
 --
@@ -2165,6 +2385,22 @@ CREATE INDEX idx_tutoria_estudiante ON dawa.tb_tutoria USING btree (tut_estudian
 
 
 --
+-- Name: tb_chat fk_chat_estudiante; Type: FK CONSTRAINT; Schema: dawa; Owner: postgres
+--
+
+ALTER TABLE ONLY dawa.tb_chat
+    ADD CONSTRAINT fk_chat_estudiante FOREIGN KEY (chat_estudiante_id) REFERENCES dawa.tb_estudiante(est_id);
+
+
+--
+-- Name: tb_chat_mensaje fk_chat_mensaje; Type: FK CONSTRAINT; Schema: dawa; Owner: postgres
+--
+
+ALTER TABLE ONLY dawa.tb_chat_mensaje
+    ADD CONSTRAINT fk_chat_mensaje FOREIGN KEY (mensaje_chat_id) REFERENCES dawa.tb_chat(chat_id) ON DELETE CASCADE;
+
+
+--
 -- Name: tb_asignatura tb_asignatura_asi_carrera_id_fkey; Type: FK CONSTRAINT; Schema: dawa; Owner: postgres
 --
 
@@ -2352,5 +2588,5 @@ ALTER TABLE ONLY dawa.tb_user_rol
 -- PostgreSQL database dump complete
 --
 
-\unrestrict Qwje99fjtyGXn87aEYcXP8tlb6fdG89MAGg5Y1ef8FaJ9ROkaaqm2cfMhjUa3uu
+\unrestrict Eia9f1avJeJyafGdTeBcAId9b1axraNnJpT1QFrras8D8wdJqKrg8Fq16JM7BXw
 

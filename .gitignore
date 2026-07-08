@@ -18,7 +18,9 @@ build/
 .vscode/
 .idea/
 
-# Logs de ejecucion de los microservicios (se regeneran solos, no aportan al repo)
-ws_seguridad/src/utils/general/LOGS/*.log
-ws_academico/src/utils/general/LOGS/*.log
-ws_tutorias/src/utils/general/LOGS/*.log
+# Logs (todos los microservicios)
+*.log
+**/LOGS/*.log
+
+# Python
+*.pyo
