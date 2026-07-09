@@ -7,7 +7,7 @@ class HorarioDocenteIntent:
     def execute(docente_id, token):
 
         response = HttpClient.get(
-            f"http://127.0.0.1:1002/academico/horario?hor_docente_id={docente_id}",
+            f"http://ws_academico:8102/academico/horario?hor_docente_id={docente_id}",
             headers={
                 "tokenapp": token
             }

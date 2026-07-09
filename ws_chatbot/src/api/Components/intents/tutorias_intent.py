@@ -7,7 +7,7 @@ class TutoriasIntent:
     def execute(student_id, token):
 
         response = HttpClient.get(
-            f"http://127.0.0.1:1003/tutoria/solicitud?tut_estudiante_id={student_id}",
+            f"http://ws_tutorias:8103/tutoria/solicitud?tut_estudiante_id={student_id}",
             headers={
                 "tokenapp": token
             }

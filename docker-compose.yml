@@ -1,0 +1,192 @@
+version: "3.9"
+
+# Variables comunes a los 4 microservicios Flask (incluye ws_chatbot, que usa
+# exactamente el mismo patron de config.py que los otros 3). Un solo bloque
+# evita que SECRET_JWT quede distinto entre ellos (los tokens dejarian de
+# validar entre microservicios si no coincide exactamente).
+x-ws-common-env: &ws-common-env
+  APP_ENV: PRODUCCION
+  DB_USER: arturo_dawa
+  DB_PASS: admin
+  DB_HOST: postgres_db
+  DB_NAME: dawa_proyecto
+  DB_PORT: "5432"
+  SECRET_JWT: "JkDawaTutorias*+2026**"
+  JWT_TIME_END: "60"
+
+services:
+
+  postgres_db:
+    image: postgres:17-alpine
+    container_name: dawa_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: arturo_dawa
+      POSTGRES_PASSWORD: admin
+      POSTGRES_DB: dawa_proyecto
+    ports:
+      - "5544:5432"
+    volumes:
+      - dawa_postgres_data:/var/lib/postgresql/data
+      # db/00_dump_completo.sql se ejecuta UNA SOLA VEZ, la primera vez que
+      # se crea el volumen (BD vacia). Ya incluye esquema + datos + chatbot.
+      - ./db:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U arturo_dawa -d dawa_proyecto"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+      - dawa_net
+
+  # ---------------------------------------------------------------------
+  # Ollama: motor que ejecuta el modelo de IA localmente (dentro de Docker)
+  # ---------------------------------------------------------------------
+  ollama:
+    image: ollama/ollama:latest
+    container_name: dawa_ollama
+    restart: unless-stopped
+    ports:
+      - "11434:11434"
+    volumes:
+      # Persiste los modelos descargados entre reinicios; sin esto, cada
+      # "docker compose up" volveria a descargar los ~2GB del modelo.
+      - dawa_ollama_data:/root/.ollama
+    healthcheck:
+      test: ["CMD-SHELL", "ollama list || exit 1"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 10s
+    networks:
+      - dawa_net
+    # Si tienes GPU NVIDIA y nvidia-container-toolkit instalado, descomenta
+    # esto para acelerar las respuestas (opcional, no requerido):
+    # deploy:
+    #   resources:
+    #     reservations:
+    #       devices:
+    #         - driver: nvidia
+    #           count: 1
+    #           capabilities: [gpu]
+
+  # Contenedor "de un solo uso": descarga el modelo llama3.2:3b una vez que
+  # Ollama esta arriba, y termina. ws_chatbot espera a que este paso acabe
+  # con exito antes de arrancar.
+  ollama_pull:
+    image: ollama/ollama:latest
+    container_name: dawa_ollama_pull
+    restart: "no"
+    depends_on:
+      ollama:
+        condition: service_healthy
+    environment:
+      OLLAMA_HOST: "http://ollama:11434"
+    entrypoint: ["ollama", "pull", "llama3.2:3b"]
+    networks:
+      - dawa_net
+
+  ws_seguridad:
+    build:
+      context: ./ws_seguridad
+      dockerfile: Dockerfile
+    container_name: dawa_ws_seguridad
+    restart: unless-stopped
+    environment:
+      <<: *ws-common-env
+      PORT: "8101"
+    ports:
+      - "8101:8101"
+    depends_on:
+      postgres_db:
+        condition: service_healthy
+    networks:
+      - dawa_net
+
+  ws_academico:
+    build:
+      context: ./ws_academico
+      dockerfile: Dockerfile
+    container_name: dawa_ws_academico
+    restart: unless-stopped
+    environment:
+      <<: *ws-common-env
+      PORT: "8102"
+    ports:
+      - "8102:8102"
+    depends_on:
+      postgres_db:
+        condition: service_healthy
+    networks:
+      - dawa_net
+
+  ws_tutorias:
+    build:
+      context: ./ws_tutorias
+      dockerfile: Dockerfile
+    container_name: dawa_ws_tutorias
+    restart: unless-stopped
+    environment:
+      <<: *ws-common-env
+      PORT: "8103"
+    ports:
+      - "8103:8103"
+    depends_on:
+      postgres_db:
+        condition: service_healthy
+    networks:
+      - dawa_net
+
+  ws_chatbot:
+    build:
+      context: ./ws_chatbot
+      dockerfile: Dockerfile
+    container_name: dawa_ws_chatbot
+    restart: unless-stopped
+    environment:
+      <<: *ws-common-env
+      # ws_chatbot no lee PORT (su puerto 5001 esta fijo en su app.py)
+      OLLAMA_HOST: "http://ollama:11434"
+    ports:
+      - "8104:5001"
+    depends_on:
+      postgres_db:
+        condition: service_healthy
+      ollama_pull:
+        condition: service_completed_successfully
+    networks:
+      - dawa_net
+
+  web_app:
+    build:
+      context: ./web_app
+      dockerfile: Dockerfile
+      args:
+        # Estas URLs las usa el NAVEGADOR del usuario (fetch desde el
+        # cliente), no los contenedores entre si. Por eso apuntan a
+        # localhost:<puerto publicado>, no al nombre del servicio de Docker.
+        NEXT_PUBLIC_WS_SEGURIDAD: "http://localhost:8101"
+        NEXT_PUBLIC_WS_ACADEMICO: "http://localhost:8102"
+        NEXT_PUBLIC_WS_TUTORIAS: "http://localhost:8103"
+        NEXT_PUBLIC_WS_CHATBOT: "http://localhost:8104"
+    container_name: dawa_web_app
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    environment:
+      PORT: "8080"
+    depends_on:
+      - ws_seguridad
+      - ws_academico
+      - ws_tutorias
+      - ws_chatbot
+    networks:
+      - dawa_net
+
+networks:
+  dawa_net:
+    driver: bridge
+
+volumes:
+  dawa_postgres_data:
+  dawa_ollama_data:

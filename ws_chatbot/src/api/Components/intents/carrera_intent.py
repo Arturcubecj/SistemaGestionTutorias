@@ -7,7 +7,7 @@ class CarreraIntent:
     def execute(student_id, token):
 
         response = HttpClient.get(
-            f"http://127.0.0.1:1002/academico/estudiante?est_id={student_id}",
+            f"http://ws_academico:8102/academico/estudiante?est_id={student_id}",
             headers={
                 "tokenapp": token
             }

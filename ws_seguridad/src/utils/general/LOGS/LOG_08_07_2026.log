@@ -1,7 +1,0 @@
-17:55:30 - INF - <module> - ('Servicio Iniciado',)
-17:55:31 - INF - <module> - ('Servicio Iniciado',)
-17:55:39 - INF - post - ('Servicio para Validar login del usuario',)
-17:55:39 - INF - token_generate - ('Token Generado para el usuario -> admin',)
-17:56:02 - INF - post - ('Servicio para Cerrar la sesión del usuario',)
-17:56:08 - INF - <module> - ('Servicio Finalizado',)
-17:56:08 - INF - <module> - ('Servicio Finalizado',)

@@ -7,6 +7,7 @@ import Bitacoras from '../../components/docente/Bitacoras';
 import Calendario from '../../components/docente/CalendarioDocente';
 import { Tutoria } from './estudiante';
 import { obtenerTutorias, getPerfil } from '../../lib/api';
+import AsistenteIA from "../../components/estudiante/AsistenteIA";
 
 export default function DocenteDashboard() {
   const [rol, setRol] = useState<string>('');
@@ -31,7 +32,7 @@ export default function DocenteDashboard() {
       categoria: 'GENERAL',
       items: [
         { nombre: 'Inicio', ruta: '#', icono: 'bi-house-door', accion: () => setVistaActual('inicio') },
-        { nombre: 'IA', ruta: '#', icono: 'bi-cpu' },
+        { nombre: 'IA', ruta: '#', icono: 'bi-cpu', accion: ()=> setVistaActual('ia') },
       ],
     },
     {
@@ -97,6 +98,7 @@ export default function DocenteDashboard() {
           {vistaActual === 'horarios' && <GestionHorarios />}
           {vistaActual === 'bitacoras' && <Bitacoras />}
           {vistaActual === 'calendario' && <Calendario solicitudes={listaSolicitudes} />}
+          {vistaActual === 'ia' && <AsistenteIA />}
         </main>
       </div>
     </div>

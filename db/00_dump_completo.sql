@@ -26,7 +26,7 @@ SET row_security = off;
 CREATE SCHEMA dawa;
 
 
-ALTER SCHEMA dawa OWNER TO postgres;
+ALTER SCHEMA dawa OWNER TO arturo_dawa;
 
 SET default_tablespace = '';
 
@@ -52,7 +52,7 @@ CREATE TABLE dawa.tb_asignatura (
 );
 
 
-ALTER TABLE dawa.tb_asignatura OWNER TO postgres;
+ALTER TABLE dawa.tb_asignatura OWNER TO arturo_dawa;
 
 --
 -- Name: tb_asignatura_asi_id_seq; Type: SEQUENCE; Schema: dawa; Owner: postgres
@@ -67,7 +67,7 @@ CREATE SEQUENCE dawa.tb_asignatura_asi_id_seq
     CACHE 1;
 
 
-ALTER SEQUENCE dawa.tb_asignatura_asi_id_seq OWNER TO postgres;
+ALTER SEQUENCE dawa.tb_asignatura_asi_id_seq OWNER TO arturo_dawa;
 
 --
 -- Name: tb_asignatura_asi_id_seq; Type: SEQUENCE OWNED BY; Schema: dawa; Owner: postgres
@@ -90,7 +90,7 @@ CREATE TABLE dawa.tb_auditoria_acceso (
 );
 
 
-ALTER TABLE dawa.tb_auditoria_acceso OWNER TO postgres;
+ALTER TABLE dawa.tb_auditoria_acceso OWNER TO arturo_dawa;
 
 --
 -- Name: tb_auditoria_acceso_aud_id_seq; Type: SEQUENCE; Schema: dawa; Owner: postgres
@@ -105,7 +105,7 @@ CREATE SEQUENCE dawa.tb_auditoria_acceso_aud_id_seq
     CACHE 1;
 
 
-ALTER SEQUENCE dawa.tb_auditoria_acceso_aud_id_seq OWNER TO postgres;
+ALTER SEQUENCE dawa.tb_auditoria_acceso_aud_id_seq OWNER TO arturo_dawa;
 
 --
 -- Name: tb_auditoria_acceso_aud_id_seq; Type: SEQUENCE OWNED BY; Schema: dawa; Owner: postgres
@@ -130,7 +130,7 @@ CREATE TABLE dawa.tb_bitacora (
 );
 
 
-ALTER TABLE dawa.tb_bitacora OWNER TO postgres;
+ALTER TABLE dawa.tb_bitacora OWNER TO arturo_dawa;
 
 --
 -- Name: tb_bitacora_bit_id_seq; Type: SEQUENCE; Schema: dawa; Owner: postgres
@@ -145,7 +145,7 @@ CREATE SEQUENCE dawa.tb_bitacora_bit_id_seq
     CACHE 1;
 
 
-ALTER SEQUENCE dawa.tb_bitacora_bit_id_seq OWNER TO postgres;
+ALTER SEQUENCE dawa.tb_bitacora_bit_id_seq OWNER TO arturo_dawa;
 
 --
 -- Name: tb_bitacora_bit_id_seq; Type: SEQUENCE OWNED BY; Schema: dawa; Owner: postgres
@@ -173,7 +173,7 @@ CREATE TABLE dawa.tb_carrera (
 );
 
 
-ALTER TABLE dawa.tb_carrera OWNER TO postgres;
+ALTER TABLE dawa.tb_carrera OWNER TO arturo_dawa;
 
 --
 -- Name: tb_carrera_car_id_seq; Type: SEQUENCE; Schema: dawa; Owner: postgres
@@ -188,7 +188,7 @@ CREATE SEQUENCE dawa.tb_carrera_car_id_seq
     CACHE 1;
 
 
-ALTER SEQUENCE dawa.tb_carrera_car_id_seq OWNER TO postgres;
+ALTER SEQUENCE dawa.tb_carrera_car_id_seq OWNER TO arturo_dawa;
 
 --
 -- Name: tb_carrera_car_id_seq; Type: SEQUENCE OWNED BY; Schema: dawa; Owner: postgres
@@ -211,7 +211,7 @@ CREATE TABLE dawa.tb_chat (
 );
 
 
-ALTER TABLE dawa.tb_chat OWNER TO postgres;
+ALTER TABLE dawa.tb_chat OWNER TO arturo_dawa;
 
 --
 -- Name: tb_chat_chat_id_seq; Type: SEQUENCE; Schema: dawa; Owner: postgres
@@ -226,7 +226,7 @@ CREATE SEQUENCE dawa.tb_chat_chat_id_seq
     CACHE 1;
 
 
-ALTER SEQUENCE dawa.tb_chat_chat_id_seq OWNER TO postgres;
+ALTER SEQUENCE dawa.tb_chat_chat_id_seq OWNER TO arturo_dawa;
 
 --
 -- Name: tb_chat_chat_id_seq; Type: SEQUENCE OWNED BY; Schema: dawa; Owner: postgres
@@ -249,7 +249,7 @@ CREATE TABLE dawa.tb_chat_mensaje (
 );
 
 
-ALTER TABLE dawa.tb_chat_mensaje OWNER TO postgres;
+ALTER TABLE dawa.tb_chat_mensaje OWNER TO arturo_dawa;
 
 --
 -- Name: tb_chat_mensaje_mensaje_id_seq; Type: SEQUENCE; Schema: dawa; Owner: postgres
@@ -264,7 +264,7 @@ CREATE SEQUENCE dawa.tb_chat_mensaje_mensaje_id_seq
     CACHE 1;
 
 
-ALTER SEQUENCE dawa.tb_chat_mensaje_mensaje_id_seq OWNER TO postgres;
+ALTER SEQUENCE dawa.tb_chat_mensaje_mensaje_id_seq OWNER TO arturo_dawa;
 
 --
 -- Name: tb_chat_mensaje_mensaje_id_seq; Type: SEQUENCE OWNED BY; Schema: dawa; Owner: postgres
@@ -295,7 +295,7 @@ CREATE TABLE dawa.tb_conocimiento_ia (
 );
 
 
-ALTER TABLE dawa.tb_conocimiento_ia OWNER TO postgres;
+ALTER TABLE dawa.tb_conocimiento_ia OWNER TO arturo_dawa;
 
 --
 -- Name: tb_conocimiento_ia_con_id_seq; Type: SEQUENCE; Schema: dawa; Owner: postgres
@@ -310,7 +310,7 @@ CREATE SEQUENCE dawa.tb_conocimiento_ia_con_id_seq
     CACHE 1;
 
 
-ALTER SEQUENCE dawa.tb_conocimiento_ia_con_id_seq OWNER TO postgres;
+ALTER SEQUENCE dawa.tb_conocimiento_ia_con_id_seq OWNER TO arturo_dawa;
 
 --
 -- Name: tb_conocimiento_ia_con_id_seq; Type: SEQUENCE OWNED BY; Schema: dawa; Owner: postgres
@@ -341,7 +341,7 @@ CREATE TABLE dawa.tb_docente (
 );
 
 
-ALTER TABLE dawa.tb_docente OWNER TO postgres;
+ALTER TABLE dawa.tb_docente OWNER TO arturo_dawa;
 
 --
 -- Name: tb_docente_doc_id_seq; Type: SEQUENCE; Schema: dawa; Owner: postgres
@@ -356,7 +356,7 @@ CREATE SEQUENCE dawa.tb_docente_doc_id_seq
     CACHE 1;
 
 
-ALTER SEQUENCE dawa.tb_docente_doc_id_seq OWNER TO postgres;
+ALTER SEQUENCE dawa.tb_docente_doc_id_seq OWNER TO arturo_dawa;
 
 --
 -- Name: tb_docente_doc_id_seq; Type: SEQUENCE OWNED BY; Schema: dawa; Owner: postgres
@@ -389,7 +389,7 @@ CREATE TABLE dawa.tb_estudiante (
 );
 
 
-ALTER TABLE dawa.tb_estudiante OWNER TO postgres;
+ALTER TABLE dawa.tb_estudiante OWNER TO arturo_dawa;
 
 --
 -- Name: tb_estudiante_est_id_seq; Type: SEQUENCE; Schema: dawa; Owner: postgres
@@ -404,7 +404,7 @@ CREATE SEQUENCE dawa.tb_estudiante_est_id_seq
     CACHE 1;
 
 
-ALTER SEQUENCE dawa.tb_estudiante_est_id_seq OWNER TO postgres;
+ALTER SEQUENCE dawa.tb_estudiante_est_id_seq OWNER TO arturo_dawa;
 
 --
 -- Name: tb_estudiante_est_id_seq; Type: SEQUENCE OWNED BY; Schema: dawa; Owner: postgres
@@ -431,7 +431,7 @@ CREATE TABLE dawa.tb_facultad (
 );
 
 
-ALTER TABLE dawa.tb_facultad OWNER TO postgres;
+ALTER TABLE dawa.tb_facultad OWNER TO arturo_dawa;
 
 --
 -- Name: tb_facultad_fac_id_seq; Type: SEQUENCE; Schema: dawa; Owner: postgres
@@ -446,7 +446,7 @@ CREATE SEQUENCE dawa.tb_facultad_fac_id_seq
     CACHE 1;
 
 
-ALTER SEQUENCE dawa.tb_facultad_fac_id_seq OWNER TO postgres;
+ALTER SEQUENCE dawa.tb_facultad_fac_id_seq OWNER TO arturo_dawa;
 
 --
 -- Name: tb_facultad_fac_id_seq; Type: SEQUENCE OWNED BY; Schema: dawa; Owner: postgres
@@ -481,7 +481,7 @@ CREATE TABLE dawa.tb_horario (
 );
 
 
-ALTER TABLE dawa.tb_horario OWNER TO postgres;
+ALTER TABLE dawa.tb_horario OWNER TO arturo_dawa;
 
 --
 -- Name: tb_horario_hor_id_seq; Type: SEQUENCE; Schema: dawa; Owner: postgres
@@ -496,7 +496,7 @@ CREATE SEQUENCE dawa.tb_horario_hor_id_seq
     CACHE 1;
 
 
-ALTER SEQUENCE dawa.tb_horario_hor_id_seq OWNER TO postgres;
+ALTER SEQUENCE dawa.tb_horario_hor_id_seq OWNER TO arturo_dawa;
 
 --
 -- Name: tb_horario_hor_id_seq; Type: SEQUENCE OWNED BY; Schema: dawa; Owner: postgres
@@ -520,7 +520,7 @@ CREATE TABLE dawa.tb_notificacion (
 );
 
 
-ALTER TABLE dawa.tb_notificacion OWNER TO postgres;
+ALTER TABLE dawa.tb_notificacion OWNER TO arturo_dawa;
 
 --
 -- Name: tb_notificacion_not_id_seq; Type: SEQUENCE; Schema: dawa; Owner: postgres
@@ -535,7 +535,7 @@ CREATE SEQUENCE dawa.tb_notificacion_not_id_seq
     CACHE 1;
 
 
-ALTER SEQUENCE dawa.tb_notificacion_not_id_seq OWNER TO postgres;
+ALTER SEQUENCE dawa.tb_notificacion_not_id_seq OWNER TO arturo_dawa;
 
 --
 -- Name: tb_notificacion_not_id_seq; Type: SEQUENCE OWNED BY; Schema: dawa; Owner: postgres
@@ -564,7 +564,7 @@ CREATE TABLE dawa.tb_paralelo (
 );
 
 
-ALTER TABLE dawa.tb_paralelo OWNER TO postgres;
+ALTER TABLE dawa.tb_paralelo OWNER TO arturo_dawa;
 
 --
 -- Name: tb_paralelo_par_id_seq; Type: SEQUENCE; Schema: dawa; Owner: postgres
@@ -579,7 +579,7 @@ CREATE SEQUENCE dawa.tb_paralelo_par_id_seq
     CACHE 1;
 
 
-ALTER SEQUENCE dawa.tb_paralelo_par_id_seq OWNER TO postgres;
+ALTER SEQUENCE dawa.tb_paralelo_par_id_seq OWNER TO arturo_dawa;
 
 --
 -- Name: tb_paralelo_par_id_seq; Type: SEQUENCE OWNED BY; Schema: dawa; Owner: postgres
@@ -600,7 +600,7 @@ CREATE TABLE dawa.tb_parametro (
 );
 
 
-ALTER TABLE dawa.tb_parametro OWNER TO postgres;
+ALTER TABLE dawa.tb_parametro OWNER TO arturo_dawa;
 
 --
 -- Name: tb_parametro_prm_id_seq; Type: SEQUENCE; Schema: dawa; Owner: postgres
@@ -615,7 +615,7 @@ CREATE SEQUENCE dawa.tb_parametro_prm_id_seq
     CACHE 1;
 
 
-ALTER SEQUENCE dawa.tb_parametro_prm_id_seq OWNER TO postgres;
+ALTER SEQUENCE dawa.tb_parametro_prm_id_seq OWNER TO arturo_dawa;
 
 --
 -- Name: tb_parametro_prm_id_seq; Type: SEQUENCE OWNED BY; Schema: dawa; Owner: postgres
@@ -644,7 +644,7 @@ CREATE TABLE dawa.tb_periodo (
 );
 
 
-ALTER TABLE dawa.tb_periodo OWNER TO postgres;
+ALTER TABLE dawa.tb_periodo OWNER TO arturo_dawa;
 
 --
 -- Name: tb_periodo_prd_id_seq; Type: SEQUENCE; Schema: dawa; Owner: postgres
@@ -659,7 +659,7 @@ CREATE SEQUENCE dawa.tb_periodo_prd_id_seq
     CACHE 1;
 
 
-ALTER SEQUENCE dawa.tb_periodo_prd_id_seq OWNER TO postgres;
+ALTER SEQUENCE dawa.tb_periodo_prd_id_seq OWNER TO arturo_dawa;
 
 --
 -- Name: tb_periodo_prd_id_seq; Type: SEQUENCE OWNED BY; Schema: dawa; Owner: postgres
@@ -687,7 +687,7 @@ CREATE TABLE dawa.tb_permiso (
 );
 
 
-ALTER TABLE dawa.tb_permiso OWNER TO postgres;
+ALTER TABLE dawa.tb_permiso OWNER TO arturo_dawa;
 
 --
 -- Name: tb_permiso_per_id_seq; Type: SEQUENCE; Schema: dawa; Owner: postgres
@@ -702,7 +702,7 @@ CREATE SEQUENCE dawa.tb_permiso_per_id_seq
     CACHE 1;
 
 
-ALTER SEQUENCE dawa.tb_permiso_per_id_seq OWNER TO postgres;
+ALTER SEQUENCE dawa.tb_permiso_per_id_seq OWNER TO arturo_dawa;
 
 --
 -- Name: tb_permiso_per_id_seq; Type: SEQUENCE OWNED BY; Schema: dawa; Owner: postgres
@@ -729,7 +729,7 @@ CREATE TABLE dawa.tb_rol (
 );
 
 
-ALTER TABLE dawa.tb_rol OWNER TO postgres;
+ALTER TABLE dawa.tb_rol OWNER TO arturo_dawa;
 
 --
 -- Name: tb_rol_permiso; Type: TABLE; Schema: dawa; Owner: postgres
@@ -747,7 +747,7 @@ CREATE TABLE dawa.tb_rol_permiso (
 );
 
 
-ALTER TABLE dawa.tb_rol_permiso OWNER TO postgres;
+ALTER TABLE dawa.tb_rol_permiso OWNER TO arturo_dawa;
 
 --
 -- Name: tb_rol_permiso_rpe_id_seq; Type: SEQUENCE; Schema: dawa; Owner: postgres
@@ -762,7 +762,7 @@ CREATE SEQUENCE dawa.tb_rol_permiso_rpe_id_seq
     CACHE 1;
 
 
-ALTER SEQUENCE dawa.tb_rol_permiso_rpe_id_seq OWNER TO postgres;
+ALTER SEQUENCE dawa.tb_rol_permiso_rpe_id_seq OWNER TO arturo_dawa;
 
 --
 -- Name: tb_rol_permiso_rpe_id_seq; Type: SEQUENCE OWNED BY; Schema: dawa; Owner: postgres
@@ -784,7 +784,7 @@ CREATE SEQUENCE dawa.tb_rol_rol_id_seq
     CACHE 1;
 
 
-ALTER SEQUENCE dawa.tb_rol_rol_id_seq OWNER TO postgres;
+ALTER SEQUENCE dawa.tb_rol_rol_id_seq OWNER TO arturo_dawa;
 
 --
 -- Name: tb_rol_rol_id_seq; Type: SEQUENCE OWNED BY; Schema: dawa; Owner: postgres
@@ -813,7 +813,7 @@ CREATE TABLE dawa.tb_seguimiento (
 );
 
 
-ALTER TABLE dawa.tb_seguimiento OWNER TO postgres;
+ALTER TABLE dawa.tb_seguimiento OWNER TO arturo_dawa;
 
 --
 -- Name: tb_seguimiento_seg_id_seq; Type: SEQUENCE; Schema: dawa; Owner: postgres
@@ -828,7 +828,7 @@ CREATE SEQUENCE dawa.tb_seguimiento_seg_id_seq
     CACHE 1;
 
 
-ALTER SEQUENCE dawa.tb_seguimiento_seg_id_seq OWNER TO postgres;
+ALTER SEQUENCE dawa.tb_seguimiento_seg_id_seq OWNER TO arturo_dawa;
 
 --
 -- Name: tb_seguimiento_seg_id_seq; Type: SEQUENCE OWNED BY; Schema: dawa; Owner: postgres
@@ -849,7 +849,7 @@ CREATE TABLE dawa.tb_token_revocado (
 );
 
 
-ALTER TABLE dawa.tb_token_revocado OWNER TO postgres;
+ALTER TABLE dawa.tb_token_revocado OWNER TO arturo_dawa;
 
 --
 -- Name: tb_token_revocado_tok_id_seq; Type: SEQUENCE; Schema: dawa; Owner: postgres
@@ -864,7 +864,7 @@ CREATE SEQUENCE dawa.tb_token_revocado_tok_id_seq
     CACHE 1;
 
 
-ALTER SEQUENCE dawa.tb_token_revocado_tok_id_seq OWNER TO postgres;
+ALTER SEQUENCE dawa.tb_token_revocado_tok_id_seq OWNER TO arturo_dawa;
 
 --
 -- Name: tb_token_revocado_tok_id_seq; Type: SEQUENCE OWNED BY; Schema: dawa; Owner: postgres
@@ -900,7 +900,7 @@ CREATE TABLE dawa.tb_tutoria (
 );
 
 
-ALTER TABLE dawa.tb_tutoria OWNER TO postgres;
+ALTER TABLE dawa.tb_tutoria OWNER TO arturo_dawa;
 
 --
 -- Name: tb_tutoria_tut_id_seq; Type: SEQUENCE; Schema: dawa; Owner: postgres
@@ -915,7 +915,7 @@ CREATE SEQUENCE dawa.tb_tutoria_tut_id_seq
     CACHE 1;
 
 
-ALTER SEQUENCE dawa.tb_tutoria_tut_id_seq OWNER TO postgres;
+ALTER SEQUENCE dawa.tb_tutoria_tut_id_seq OWNER TO arturo_dawa;
 
 --
 -- Name: tb_tutoria_tut_id_seq; Type: SEQUENCE OWNED BY; Schema: dawa; Owner: postgres
@@ -944,7 +944,7 @@ CREATE TABLE dawa.tb_user (
 );
 
 
-ALTER TABLE dawa.tb_user OWNER TO postgres;
+ALTER TABLE dawa.tb_user OWNER TO arturo_dawa;
 
 --
 -- Name: tb_user_rol; Type: TABLE; Schema: dawa; Owner: postgres
@@ -962,7 +962,7 @@ CREATE TABLE dawa.tb_user_rol (
 );
 
 
-ALTER TABLE dawa.tb_user_rol OWNER TO postgres;
+ALTER TABLE dawa.tb_user_rol OWNER TO arturo_dawa;
 
 --
 -- Name: tb_user_rol_uro_id_seq; Type: SEQUENCE; Schema: dawa; Owner: postgres
@@ -977,7 +977,7 @@ CREATE SEQUENCE dawa.tb_user_rol_uro_id_seq
     CACHE 1;
 
 
-ALTER SEQUENCE dawa.tb_user_rol_uro_id_seq OWNER TO postgres;
+ALTER SEQUENCE dawa.tb_user_rol_uro_id_seq OWNER TO arturo_dawa;
 
 --
 -- Name: tb_user_rol_uro_id_seq; Type: SEQUENCE OWNED BY; Schema: dawa; Owner: postgres
@@ -999,7 +999,7 @@ CREATE SEQUENCE dawa.tb_user_usr_id_seq
     CACHE 1;
 
 
-ALTER SEQUENCE dawa.tb_user_usr_id_seq OWNER TO postgres;
+ALTER SEQUENCE dawa.tb_user_usr_id_seq OWNER TO arturo_dawa;
 
 --
 -- Name: tb_user_usr_id_seq; Type: SEQUENCE OWNED BY; Schema: dawa; Owner: postgres
